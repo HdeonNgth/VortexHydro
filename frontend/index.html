@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="styles/main.css?v=36">
+  <link rel="stylesheet" href="styles/main.css?v=37">
 </head>
 <body>
   <!-- Fixed Pure WebGL2 Metaball Water Fluid Background (Behind All Content) -->
@@ -74,9 +74,9 @@
     </div>
   </header>
 
-  <!-- Dashboard Sidebar (Admin Mode — Dashboard V35 Slim Vertical Rail) -->
+  <!-- Dashboard Sidebar (Kestrel-Inspired Airy Vertical Icon + Label Rail) -->
   <aside class="dsb" id="dsb" aria-label="Menu dashboard admin">
-    <div class="dsb__logo" aria-hidden="true">
+    <div class="dsb__logo" aria-hidden="true" title="Vortex Hydro Admin">
       <svg class="vxlogo__svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M52 10C28 11 14 31 18 54C21 67 30 75 41 79C31 69 27 56 30 43C33 29 44 20 58 17C56 13 54 11 52 10Z" fill="#3FA9C7"/>
         <path d="M16 47C15 68 30 84 51 86C40 79 34 69 35 58C26 57 20 53 16 47Z" fill="#63CEE3"/>
@@ -91,26 +91,42 @@
     </div>
     <nav class="dsb__nav" id="dsbn" aria-label="Kategori dashboard">
       <span class="dsb__lens" id="dsbl"></span>
-      <div class="dsb__grp" role="group" aria-label="Prototipe">
-        <button type="button" data-v="ringkasan" title="Ringkasan" aria-label="Ringkasan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></button>
-        <button type="button" data-v="sensor" title="Sensor Langsung" aria-label="Sensor Langsung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></button>
-        <button type="button" data-v="grafik" title="Grafik 60 Detik" aria-label="Grafik 60 Detik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="m8 14 3-4 3 2 4-6"/></svg></button>
+      <div class="dsb__grp" role="group" aria-label="Utama">
+        <button type="button" data-v="ringkasan" title="Ringkasan" aria-label="Ringkasan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-5.5h-5V21H5a1 1 0 0 1-1-1z"/></svg>
+          <span>Ringkasan</span>
+        </button>
+        <button type="button" data-v="laporan-5m" title="Laporan Per 5 Menit" aria-label="Laporan Per 5 Menit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
+          <span>Lap. 5m</span>
+          <i class="dsb__count" id="dsbRep5Badge" hidden aria-hidden="true">0</i>
+        </button>
+        <button type="button" data-v="sensor" title="Sensor &amp; Grafik" aria-label="Sensor dan Grafik">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+          <span>Sensor</span>
+        </button>
       </div>
       <i class="dsb__sep"></i>
-      <div class="dsb__grp" role="group" aria-label="AI Assistant Monitor">
+      <div class="dsb__grp" role="group" aria-label="AI &amp; Keamanan">
         <button type="button" data-v="laporan" title="Laporan Harian (24 Jam)" aria-label="Laporan Harian (24 Jam)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/><circle cx="9.5" cy="9.5" r="1" fill="currentColor" stroke="none"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+          <span>Lap. 24j</span>
           <i class="dsb__badge" id="dsbReportBadge" hidden aria-hidden="true"></i>
         </button>
         <button type="button" data-v="ai-chat" title="Riwayat Chat AI" aria-label="Riwayat Chat AI">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          <span>Chat AI</span>
         </button>
         <button type="button" data-v="audit" title="Audit Log &amp; Pembersihan" aria-label="Audit Log dan Pembersihan">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V7l7-4z"/><path d="M9.5 12.2 11.3 14 14.8 10.5"/></svg>
+          <span>Audit</span>
         </button>
       </div>
     </nav>
-    <a class="dsb__exit" href="#beranda" title="Kembali ke situs" aria-label="Kembali ke situs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M15 8l4 4-4 4M19 12H9"/></svg></a>
+    <a class="dsb__exit" href="#beranda" title="Kembali ke situs" aria-label="Kembali ke situs">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M15 8l4 4-4 4M19 12H9"/></svg>
+      <span>Situs</span>
+    </a>
   </aside>
 
   <main id="site-main">
@@ -140,9 +156,9 @@
       <!-- Scroll-Scrubbed Word-by-Word Manifesto (Animation_Scroll.mp4 Pattern) -->
       <section class="sec sw-sec" id="manifesto">
         <div class="wrap">
-          <span class="eyebrow" data-reveal>Konsep Rekayasa · Head Rendah</span>
+          <span class="eyebrow" data-reveal>Konsep Rekayasa · Aliran Rendah</span>
           <p class="sw-statement" data-scroll-words>
-            Kami merancang ulang cara memanfaatkan aliran air ber-head rendah. Di atas rangka laboratorium 2,0 × 0,8 meter dengan sirkulasi tertutup, Vortex Hydro memfokuskan energi kinetik aliran ke kincir 6 sudu dan transmisi step-up 1:4 untuk membangkitkan listrik DC secara bersih tanpa bendungan besar.
+            Kami merancang ulang cara memanfaatkan aliran air bertekanan rendah menjadi energi terbarukan yang nyata. Melalui sistem sirkulasi tertutup berskala laboratorium, Vortex Hydro menyalurkan energi aliran menuju kincir air dan transmisi mekanis untuk membangkitkan listrik bersih secara stabil tanpa memerlukan bendungan besar.
           </p>
         </div>
       </section>
@@ -151,9 +167,9 @@
       <section class="sec sec--stone comp-sec" id="komponen">
         <div class="wrap">
           <header class="comp-sec__head" data-reveal>
-            <span class="eyebrow">Spesifikasi Peralatan</span>
-            <h2 class="h-sec">Spesifikasi Komponen <em>Prototipe</em></h2>
-            <p class="lead">Enam komponen utama pembentuk siklus aliran tertutup dan konversi energi listrik pada simulator Vortex Hydro.</p>
+            <span class="eyebrow">Perangkat Utama</span>
+            <h2 class="h-sec">Komponen Utama <em>Prototipe</em></h2>
+            <p class="lead">Rangkaian komponen inti yang membentuk siklus aliran air tertutup hingga konversi energi listrik pada simulator Vortex Hydro.</p>
           </header>
 
           <div class="comp-car" data-reveal>
@@ -164,72 +180,72 @@
             <div class="comp-track" id="comp-track" tabindex="0" aria-label="Daftar spesifikasi komponen prototipe">
               <article class="comp-tile">
                 <div class="comp-tile__img comp-tile__img--contain">
-                  <img src="media/images/components/comp-pump.jpg?v=2" alt="Pompa Air Sirkulasi Shimizu" loading="lazy" decoding="async">
-                  <span class="comp-tile__tag">01 · Sirkulasi</span>
+                  <img src="media/images/components/comp-pump.jpg?v=2" alt="Pompa Air Sirkulasi" loading="lazy" decoding="async">
+                  <span class="comp-tile__tag">Sirkulasi</span>
                 </div>
                 <div class="comp-tile__body">
-                  <h3>Pompa Celup Wasser WD-101E</h3>
-                  <p>1 unit · 220 V / 50 Hz, daya input 100 W. Menyedot air dari tangki penampung bawah Ø 520 mm dan mendorongnya secara kontinu naik menuju bak penenang atas.</p>
+                  <h3>Pompa Celup Sirkulasi</h3>
+                  <p>Menyedot air dari tangki penampung bagian bawah dan mendorongnya secara kontinu naik menuju bak penenang atas agar aliran tetap terjaga stabil.</p>
                   <a class="comp-tile__link" href="#tentang" data-go-hotspot="2">Lihat Cara Kerja ▸</a>
                 </div>
               </article>
 
               <article class="comp-tile">
                 <div class="comp-tile__img">
-                  <img src="media/images/components/comp-wheel.jpg" alt="Kincir Air 6 Sudu Ø 330 mm" loading="lazy" decoding="async">
-                  <span class="comp-tile__tag">02 · Turbin</span>
+                  <img src="media/images/components/comp-wheel.jpg" alt="Kincir Air Turbin" loading="lazy" decoding="async">
+                  <span class="comp-tile__tag">Turbin</span>
                 </div>
                 <div class="comp-tile__body">
-                  <h3>Kincir Air 6 Sudu (Ø 330 mm)</h3>
-                  <p>Diameter 330 mm dengan lebar sudu 250 mm pada poros utama stainless steel Ø 30 mm. Menangkap energi kinetik aliran dari saluran miring untuk menghasilkan torsi mekanik.</p>
+                  <h3>Kincir Air &amp; Poros Utama</h3>
+                  <p>Sudu kincir yang terpasang pada poros stainless steel menangkap energi kinetik aliran dari saluran miring untuk menghasilkan torsi mekanis yang halus.</p>
                   <a class="comp-tile__link" href="#tentang" data-go-hotspot="6">Lihat Cara Kerja ▸</a>
                 </div>
               </article>
 
               <article class="comp-tile">
                 <div class="comp-tile__img comp-tile__img--contain">
-                  <img src="media/images/components/comp-generator.jpg?v=2" alt="Generator DC XD 3240" loading="lazy" decoding="async">
-                  <span class="comp-tile__tag">03 · Pembangkit</span>
+                  <img src="media/images/components/comp-generator.jpg?v=2" alt="Generator Listrik DC" loading="lazy" decoding="async">
+                  <span class="comp-tile__tag">Pembangkit</span>
                 </div>
                 <div class="comp-tile__body">
-                  <h3>Generator DC XD 3240</h3>
-                  <p>1 unit generator magnet permanen yang dipasang di zona kering di balik sekat pelindung cipratan, mengubah putaran mekanis turbin menjadi arus listrik DC stabil.</p>
+                  <h3>Generator Magnet Permanen</h3>
+                  <p>Terpasang aman di zona kering di balik sekat pelindung cipratan air, bertugas mengubah putaran mekanis turbin menjadi arus listrik DC yang stabil.</p>
                   <a class="comp-tile__link" href="#tentang" data-go-hotspot="8">Lihat Cara Kerja ▸</a>
                 </div>
               </article>
 
               <article class="comp-tile">
                 <div class="comp-tile__img">
-                  <img src="media/images/components/comp-pulley.jpg?v=2" alt="Transmisi Pulley dan V-Belt Step-Up 1:4" loading="lazy" decoding="async">
-                  <span class="comp-tile__tag">04 · Transmisi</span>
+                  <img src="media/images/components/comp-pulley.jpg?v=2" alt="Transmisi Pulley dan V-Belt" loading="lazy" decoding="async">
+                  <span class="comp-tile__tag">Transmisi</span>
                 </div>
                 <div class="comp-tile__body">
-                  <h3>Transmisi Pulley &amp; V-Belt (1 : 4)</h3>
-                  <p>Sistem step-up mekanik menggunakan pulley poros Ø 270 mm ke pulley generator Ø 67,5 mm untuk menaikkan kecepatan putaran empat kali lipat pada zona kering.</p>
+                  <h3>Transmisi Pulley &amp; V-Belt</h3>
+                  <p>Sistem peningkat putaran mekanis yang menghubungkan poros kincir menuju poros generator di zona kering agar kecepatan putar lebih optimal.</p>
                   <a class="comp-tile__link" href="#tentang" data-go-hotspot="8">Lihat Cara Kerja ▸</a>
                 </div>
               </article>
 
               <article class="comp-tile">
                 <div class="comp-tile__img comp-tile__img--contain">
-                  <img src="media/images/components/comp-led.jpg?v=2" alt="Beban Lampu LED Philips" loading="lazy" decoding="async">
-                  <span class="comp-tile__tag">05 · Beban Output</span>
+                  <img src="media/images/components/comp-led.jpg?v=2" alt="Beban Lampu LED" loading="lazy" decoding="async">
+                  <span class="comp-tile__tag">Beban Output</span>
                 </div>
                 <div class="comp-tile__body">
-                  <h3>Lampu LED 12 V (2 × 5 W)</h3>
-                  <p>2 unit lampu LED 12 V berdaya 5 W per unit (total beban 10 W) yang disuplai melalui baterai 12 V dan pengontrol pengisian sebagai indikator langsung daya terbangkit.</p>
+                  <h3>Baterai &amp; Beban Lampu LED</h3>
+                  <p>Menyimpan dan menyalurkan energi melalui pengontrol pengisian untuk menyalakan lampu LED sebagai bukti nyata daya listrik yang dibangkitkan.</p>
                   <a class="comp-tile__link" href="#tentang" data-go-hotspot="8">Lihat Cara Kerja ▸</a>
                 </div>
               </article>
 
               <article class="comp-tile">
                 <div class="comp-tile__img comp-tile__img--contain">
-                  <img src="media/images/components/comp-pipe.jpg?v=2" alt="Pipa Sirkulasi PVC 45 mm" loading="lazy" decoding="async">
-                  <span class="comp-tile__tag">06 · Perpipaan</span>
+                  <img src="media/images/components/comp-pipe.jpg?v=2" alt="Pipa Sirkulasi dan Flow Meter" loading="lazy" decoding="async">
+                  <span class="comp-tile__tag">Perpipaan</span>
                 </div>
                 <div class="comp-tile__body">
-                  <h3>Pipa Sirkulasi Ø 45 mm &amp; Flow Meter</h3>
-                  <p>1 set jalur pipa dorong berdiameter ±45 mm di atas rangka 2,0 × 0,8 m lengkap dengan flow meter digital untuk memantau debit aliran menuju headbox.</p>
+                  <h3>Pipa Sirkulasi &amp; Sensor Aliran</h3>
+                  <p>Jalur pipa dorong tertutup di atas rangka utama yang dilengkapi sensor aliran digital untuk memantau kestabilan debit air menuju bak penenang.</p>
                   <a class="comp-tile__link" href="#tentang" data-go-hotspot="3">Lihat Cara Kerja ▸</a>
                 </div>
               </article>
@@ -739,32 +755,32 @@
                     <div class="exp-card__body">
                       <div class="exp-card__txt">
                         <h4>Uji Debit &amp; Aliran Awal</h4>
-                        <p>Pengukuran kestabilan debit air dari pompa celup 100 W melalui pipa dorong Ø 45 mm.</p>
+                        <p>Pengukuran kestabilan debit air dari pompa celup melalui jalur pipa dorong menuju bak atas.</p>
                         <span class="exp-card__pill">Tahap Sirkulasi</span>
                       </div>
                       <div class="exp-card__img"><img src="media/images/components/comp-pump.jpg?v=2" alt="Pengujian pompa sirkulasi air" loading="lazy" decoding="async"></div>
                     </div>
                   </article>
                   <article class="exp-card">
-                    <div class="exp-card__bar"><span class="exp-card__dot"></span><b>UJI 02</b><small>Kincir 6 Sudu</small></div>
+                    <div class="exp-card__bar"><span class="exp-card__dot"></span><b>UJI 02</b><small>Kincir Air</small></div>
                     <div class="exp-card__body">
                       <div class="exp-card__txt">
                         <h4>Kalibrasi Putaran Poros</h4>
-                        <p>Pengamatan tumbukan air dari saluran miring terhadap 6 sudu kincir berdiameter 330 mm.</p>
+                        <p>Pengamatan tumbukan aliran air dari saluran miring terhadap sudu kincir untuk torsi optimal.</p>
                         <span class="exp-card__pill">Uji Mekanikal</span>
                       </div>
-                      <div class="exp-card__img"><img src="media/images/components/comp-wheel.jpg" alt="Pengujian kincir air 6 sudu" loading="lazy" decoding="async"></div>
+                      <div class="exp-card__img"><img src="media/images/components/comp-wheel.jpg" alt="Pengujian kincir air" loading="lazy" decoding="async"></div>
                     </div>
                   </article>
                   <article class="exp-card">
                     <div class="exp-card__bar"><span class="exp-card__dot"></span><b>UJI 03</b><small>Zona Kering</small></div>
                     <div class="exp-card__body">
                       <div class="exp-card__txt">
-                        <h4>Uji Transmisi Pulley 1:4</h4>
-                        <p>Pengecekan ketegangan V-belt dan kestabilan rasio step-up menuju poros generator.</p>
-                        <span class="exp-card__pill">Step-Up 1:4</span>
+                        <h4>Uji Transmisi Pulley</h4>
+                        <p>Pengecekan ketegangan sabuk transmisi dan kestabilan peningkatan putaran menuju generator.</p>
+                        <span class="exp-card__pill">Transmisi</span>
                       </div>
-                      <div class="exp-card__img"><img src="media/images/components/comp-pulley.jpg?v=2" alt="Pengujian transmisi pulley 1 banding 4" loading="lazy" decoding="async"></div>
+                      <div class="exp-card__img"><img src="media/images/components/comp-pulley.jpg?v=2" alt="Pengujian transmisi pulley" loading="lazy" decoding="async"></div>
                     </div>
                   </article>
                 </div>
@@ -774,18 +790,18 @@
                     <div class="exp-card__body">
                       <div class="exp-card__txt">
                         <h4>Uji Debit &amp; Aliran Awal</h4>
-                        <p>Pengukuran kestabilan debit air dari pompa celup 100 W melalui pipa dorong Ø 45 mm.</p>
+                        <p>Pengukuran kestabilan debit air dari pompa celup melalui jalur pipa dorong menuju bak atas.</p>
                         <span class="exp-card__pill">Tahap Sirkulasi</span>
                       </div>
                       <div class="exp-card__img"><img src="media/images/components/comp-pump.jpg?v=2" alt="" loading="lazy" decoding="async"></div>
                     </div>
                   </article>
                   <article class="exp-card">
-                    <div class="exp-card__bar"><span class="exp-card__dot"></span><b>UJI 02</b><small>Kincir 6 Sudu</small></div>
+                    <div class="exp-card__bar"><span class="exp-card__dot"></span><b>UJI 02</b><small>Kincir Air</small></div>
                     <div class="exp-card__body">
                       <div class="exp-card__txt">
                         <h4>Kalibrasi Putaran Poros</h4>
-                        <p>Pengamatan tumbukan air dari saluran miring terhadap 6 sudu kincir berdiameter 330 mm.</p>
+                        <p>Pengamatan tumbukan aliran air dari saluran miring terhadap sudu kincir untuk torsi optimal.</p>
                         <span class="exp-card__pill">Uji Mekanikal</span>
                       </div>
                       <div class="exp-card__img"><img src="media/images/components/comp-wheel.jpg" alt="" loading="lazy" decoding="async"></div>
@@ -795,9 +811,9 @@
                     <div class="exp-card__bar"><span class="exp-card__dot"></span><b>UJI 03</b><small>Zona Kering</small></div>
                     <div class="exp-card__body">
                       <div class="exp-card__txt">
-                        <h4>Uji Transmisi Pulley 1:4</h4>
-                        <p>Pengecekan ketegangan V-belt dan kestabilan rasio step-up menuju poros generator.</p>
-                        <span class="exp-card__pill">Step-Up 1:4</span>
+                        <h4>Uji Transmisi Pulley</h4>
+                        <p>Pengecekan ketegangan sabuk transmisi dan kestabilan peningkatan putaran menuju generator.</p>
+                        <span class="exp-card__pill">Transmisi</span>
                       </div>
                       <div class="exp-card__img"><img src="media/images/components/comp-pulley.jpg?v=2" alt="" loading="lazy" decoding="async"></div>
                     </div>
@@ -815,21 +831,21 @@
                     <div class="exp-card__body">
                       <div class="exp-card__txt">
                         <h4>Pengukuran Generator DC</h4>
-                        <p>Pencatatan tegangan dan arus keluaran Generator DC XD 3240 pada berbagai variasi debit.</p>
+                        <p>Pencatatan tegangan dan arus keluaran generator magnet permanen pada berbagai variasi aliran.</p>
                         <span class="exp-card__pill">Output Listrik</span>
                       </div>
-                      <div class="exp-card__img"><img src="media/images/components/comp-generator.jpg?v=2" alt="Pengujian Generator DC XD 3240" loading="lazy" decoding="async"></div>
+                      <div class="exp-card__img"><img src="media/images/components/comp-generator.jpg?v=2" alt="Pengujian Generator DC" loading="lazy" decoding="async"></div>
                     </div>
                   </article>
                   <article class="exp-card">
                     <div class="exp-card__bar"><span class="exp-card__dot"></span><b>UJI 05</b><small>Beban Lampu LED</small></div>
                     <div class="exp-card__body">
                       <div class="exp-card__txt">
-                        <h4>Uji Beban 2× LED 12 V</h4>
-                        <p>Verifikasi suplai listrik menuju baterai 12 V dan nyala stabil 2 unit lampu LED (10 W).</p>
-                        <span class="exp-card__pill">Beban 10 W</span>
+                        <h4>Uji Beban Lampu LED</h4>
+                        <p>Verifikasi suplai listrik menuju baterai dan kestabilan nyala lampu LED dari daya terbangkit.</p>
+                        <span class="exp-card__pill">Beban LED</span>
                       </div>
-                      <div class="exp-card__img"><img src="media/images/components/comp-led.jpg?v=2" alt="Pengujian beban lampu LED 12 Volt" loading="lazy" decoding="async"></div>
+                      <div class="exp-card__img"><img src="media/images/components/comp-led.jpg?v=2" alt="Pengujian beban lampu LED" loading="lazy" decoding="async"></div>
                     </div>
                   </article>
                   <article class="exp-card">
@@ -850,7 +866,7 @@
                     <div class="exp-card__body">
                       <div class="exp-card__txt">
                         <h4>Pengukuran Generator DC</h4>
-                        <p>Pencatatan tegangan dan arus keluaran Generator DC XD 3240 pada berbagai variasi debit.</p>
+                        <p>Pencatatan tegangan dan arus keluaran generator magnet permanen pada berbagai variasi aliran.</p>
                         <span class="exp-card__pill">Output Listrik</span>
                       </div>
                       <div class="exp-card__img"><img src="media/images/components/comp-generator.jpg?v=2" alt="" loading="lazy" decoding="async"></div>
@@ -860,9 +876,9 @@
                     <div class="exp-card__bar"><span class="exp-card__dot"></span><b>UJI 05</b><small>Beban Lampu LED</small></div>
                     <div class="exp-card__body">
                       <div class="exp-card__txt">
-                        <h4>Uji Beban 2× LED 12 V</h4>
-                        <p>Verifikasi suplai listrik menuju baterai 12 V dan nyala stabil 2 unit lampu LED (10 W).</p>
-                        <span class="exp-card__pill">Beban 10 W</span>
+                        <h4>Uji Beban Lampu LED</h4>
+                        <p>Verifikasi suplai listrik menuju baterai dan kestabilan nyala lampu LED dari daya terbangkit.</p>
+                        <span class="exp-card__pill">Beban LED</span>
                       </div>
                       <div class="exp-card__img"><img src="media/images/components/comp-led.jpg?v=2" alt="" loading="lazy" decoding="async"></div>
                     </div>
@@ -891,7 +907,7 @@
                     <div class="exp-card__body">
                       <div class="exp-card__txt">
                         <h4>Perakitan Rangka &amp; Saluran</h4>
-                        <p>Penyetelan kemiringan saluran akrilik dan kekokohan rangka utama 2,0 × 0,8 meter.</p>
+                        <p>Penyetelan kemiringan saluran akrilik dan kekokohan rangka utama prototipe laboratorium.</p>
                         <span class="exp-card__pill">Mekanikal</span>
                       </div>
                       <div class="exp-card__img"><img src="media/images/documentation/Mekanikal/Mekanikal.jpg" alt="Perakitan rangka dan saluran mekanikal" loading="lazy" decoding="async"></div>
@@ -926,7 +942,7 @@
                     <div class="exp-card__body">
                       <div class="exp-card__txt">
                         <h4>Perakitan Rangka &amp; Saluran</h4>
-                        <p>Penyetelan kemiringan saluran akrilik dan kekokohan rangka utama 2,0 × 0,8 meter.</p>
+                        <p>Penyetelan kemiringan saluran akrilik dan kekokohan rangka utama prototipe laboratorium.</p>
                         <span class="exp-card__pill">Mekanikal</span>
                       </div>
                       <div class="exp-card__img"><img src="media/images/documentation/Mekanikal/Mekanikal.jpg" alt="" loading="lazy" decoding="async"></div>
@@ -967,9 +983,9 @@
           <h2 class="h-sec">Pertanyaan yang <em>sering diajukan</em></h2>
           <div class="faq-list">
             <details class="faq__item" open><summary>Apa itu Vortex Hydro?</summary><p>Simulator PLTA mikro-hidro berbasis pusaran air skala laboratorium yang dirancang, dibangun, dan diuji secara mandiri oleh mahasiswa Universitas Negeri Malang.</p></details>
-            <details class="faq__item"><summary>Mengapa memakai pompa dan sirkulasi tertutup?</summary><p>Karena aliran sungai tidak mungkin dibawa ke laboratorium kampus, pompa Wasser 100 W menyirkulasikan air secara kontinu di atas rangka 2 × 0,8 m.</p></details>
-            <details class="faq__item"><summary>Apakah sistem ini membutuhkan bendungan besar?</summary><p>Tidak. Konsep turbin pusaran dirancang khusus untuk memanfaatkan aliran ber-head rendah tanpa bendungan besar.</p></details>
-            <details class="faq__item"><summary>Apakah angka di Dashboard merupakan data sensor langsung?</summary><p>Pada versi situs statis, Dashboard memakai mesin simulasi prototipe di browser untuk mendemonstrasikan antarmuka pemantauan sambil menunggu integrasi sensor prototipe fisik asli.</p></details>
+            <details class="faq__item"><summary>Mengapa memakai pompa dan sirkulasi tertutup?</summary><p>Karena aliran sungai tidak mungkin dibawa ke laboratorium kampus, pompa celup menyirkulasikan air secara kontinu di dalam rangkaian prototipe tertutup.</p></details>
+            <details class="faq__item"><summary>Apakah sistem ini membutuhkan bendungan besar?</summary><p>Tidak. Konsep turbin pusaran dirancang khusus untuk memanfaatkan aliran bertekanan rendah tanpa bendungan besar.</p></details>
+            <details class="faq__item"><summary>Apakah angka di Dashboard merupakan data sensor langsung?</summary><p>Ya. Dashboard Admin terhubung langsung ke basis data Supabase untuk menampilkan pembacaan sensor prototipe ESP32 secara langsung beserta ringkasan laporan berkala.</p></details>
             <details class="faq__item"><summary>Faktor apa saja yang memengaruhi daya listrik?</summary><p>Debit aliran (Q), tinggi jatuh (H), serta efisiensi mekanis turbin dan generator (η) sesuai persamaan P = ρ·g·Q·H·η. Anda dapat mencobanya melalui Kalkulator Daya pada menu alat di pojok kiri bawah.</p></details>
             <details class="faq__item"><summary>Bagaimana cara mengakses Dashboard Admin?</summary><p>Buka ikon kunci Login Admin pada menu alat di pojok kiri bawah, lalu masuk menggunakan akun Administrator terverifikasi. Dashboard dan Riwayat Chat AI hanya dapat diakses oleh pengguna dengan peran Administrator.</p></details>
           </div>
@@ -1146,20 +1162,24 @@
       </section>
     </div>
 
-    <!-- ==================== PAGE 5: UNIFIED ADMIN DASHBOARD (V35 STYLE + INTEGRATED AI CHAT MONITOR) ==================== -->
+    <!-- ==================== PAGE 5: UNIFIED ADMIN DASHBOARD (KESTREL-INSPIRED EXECUTIVE COMMAND CENTER) ==================== -->
     <div class="page dash-page" id="dashboard" data-title="Dashboard" hidden>
       <div class="dash" data-pane="ringkasan">
-        <!-- Top Utility Bar -->
-        <div class="dtop">
-          <div class="dtop__crumb"><b>Vortex Hydro</b><span>/</span><span id="dcrumb">Ringkasan</span></div>
-          <form class="dtop__search" id="dquickSearch">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
-            <input type="search" id="dquickIn" placeholder="Cari percakapan AI atau sesi…">
-          </form>
-          <div class="dtop__right">
+        <!-- Executive Header Bar (Greeting Left · Search, Status, Voxxy & Action CTA Right) -->
+        <header class="kd-head">
+          <div class="kd-head__left">
+            <h1 id="dtitle">Selamat Datang, <em>Admin Vortex</em></h1>
+            <p id="dsub"><span id="kdDate">Memuat tanggal…</span> · <span id="kdSummaryLine">Menghubungkan ke sensor ESP32 dan basis data Supabase…</span></p>
+          </div>
+          <div class="kd-head__right">
+            <form class="kd-search" id="dquickSearch">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+              <input type="search" id="dquickIn" placeholder="Cari chat AI, sesi, atau laporan…">
+            </form>
             <span class="dpill off" id="dst"><i></i><span>MENUNGGU SENSOR</span></span>
-            <button class="dpill" id="dpause" type="button">Jeda</button>
+            <button class="dpill" id="dpause" type="button" title="Jeda atau lanjutkan pembaruan live">Jeda</button>
             <button class="dpill" type="button" data-theme-toggle aria-label="Ganti tema">Tema</button>
+            <button class="kd-cta" id="kdSnapNow" type="button">+ Laporan 5m</button>
             <div class="dtop__acc">
               <span class="dtop__av dtop__av--logo" id="dav" title="Profil Administrator Vortex Hydro" aria-hidden="true">
                 <svg class="vxlogo__svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1168,10 +1188,6 @@
                   <path d="M48 16C67 16 83 31 84 51C85 69 72 84 53 88C64 78 69 65 67 51C65 36 56 26 42 23C44 19 46 17 48 16Z" fill="#2B7DE9"/>
                   <path d="M36 29C49 22 68 27 76 42C80 51 80 61 75 70C74 56 68 44 56 38C47 34 40 34 33 38C33 34 34 31 36 29Z" fill="#38BDF8"/>
                   <path d="M25 74C38 86 60 88 74 75C61 78 46 77 36 69C31 65 28 60 26 55C23 62 23 68 25 74Z" fill="#1D63B8"/>
-                  <path d="M21 28C18 22 20 17 24 19C26 20 26 26 21 28Z" fill="#63CEE3"/>
-                  <path d="M29 18C28 13 31 10 34 12C35 14 33 17 29 18Z" fill="#3FA9C7"/>
-                  <path d="M84 56C88 60 88 67 83 69C80 68 81 61 84 56Z" fill="#3FA9C7"/>
-                  <path d="M79 72C82 76 80 81 75 81C74 78 76 74 79 72Z" fill="#38BDF8"/>
                 </svg>
               </span>
               <b id="dwho">Admin</b>
@@ -1180,104 +1196,333 @@
               </button>
             </div>
           </div>
-        </div>
-
-        <!-- Hero Greeting Row (Dashboard V35 Rhythm) -->
-        <header class="dhero">
-          <div class="dhead">
-            <h1 id="dtitle">Selamat Datang Kembali, <em>Admin Vortex</em></h1>
-            <p id="dsub">Pantau telemetri prototipe turbin pusaran, laporan harian, dan riwayat percakapan Vortex Hydro AI dalam satu ruang kerja terverifikasi.</p>
-          </div>
-          <div class="dhero__act">
-            <span class="dpill mono" id="dclk">--:--:--</span>
-            <button type="button" class="dpill" id="dopenRepBtn">Laporan 24 Jam</button>
-            <button type="button" class="c-btn c-btn--navy dhero__btn" id="dopenAiBtn">Riwayat Chat AI →</button>
-          </div>
         </header>
 
-        <!-- OVERVIEW / TELEMETRY BENTO (Dashboard V35 Left Main + Right Dark Live Monitor) -->
-        <div class="dbento" data-sec="ringkasan sensor grafik">
+        <!-- Hidden breadcrumb helper for view transitions -->
+        <span id="dcrumb" hidden>Ringkasan</span>
+        <span id="dclk" hidden>--:--:--</span>
+
+        <!-- ==================== PANE 1: RINGKASAN (KESTREL EXECUTIVE LAYOUT) ==================== -->
+        <section class="kd-overview" data-sec="ringkasan">
+          <!-- Top 4 KPI Stat Strip -->
+          <div class="kd-kpis">
+            <div class="dc kd-kpi" data-c="debit">
+              <div class="kd-kpi__top">
+                <span class="kd-kpi__ic kd-kpi__ic--blue">Q</span>
+                <small>Debit Air Langsung</small>
+              </div>
+              <div class="kd-kpi__body">
+                <div>
+                  <b><span>0.00</span><em>L/s</em></b>
+                  <span class="dc__sub" id="kdDebitSub">Puncak 0.00 L/s</span>
+                </div>
+                <div class="kd-minibars" id="kdBarDebit" aria-hidden="true"></div>
+              </div>
+              <svg class="sp" viewBox="0 0 100 34" preserveAspectRatio="none" hidden><polyline fill="none" stroke-width="2" points=""/></svg>
+            </div>
+
+            <button type="button" class="dc dc--btn kd-kpi" id="kdKpiRep5" title="Buka daftar Laporan Per 5 Menit">
+              <div class="kd-kpi__top">
+                <span class="kd-kpi__ic kd-kpi__ic--amber">5m</span>
+                <small>Laporan Per 5 Menit</small>
+              </div>
+              <div class="kd-kpi__body">
+                <div>
+                  <b><span id="kdRep5PendingNum">0</span><em>siap</em></b>
+                  <span class="dc__sub" id="kdRep5Countdown">Siklus baru: 05:00</span>
+                </div>
+                <div class="kd-prog">
+                  <div class="kd-prog__track"><span id="kdRep5ProgFill" style="width:0%"></span></div>
+                  <small id="kdRep5StatsMini">0 diambil · 0 diabaikan</small>
+                </div>
+              </div>
+            </button>
+
+            <div class="dc kd-kpi" data-c="vbat">
+              <div class="kd-kpi__top">
+                <span class="kd-kpi__ic kd-kpi__ic--rose">V</span>
+                <small>Baterai &amp; Putaran</small>
+              </div>
+              <div class="kd-kpi__body">
+                <div>
+                  <b><span>0.00</span><em>V</em></b>
+                  <span class="dc__sub" id="kdRpmMini">Poros 0 · Gen 0 RPM</span>
+                </div>
+                <div class="kd-sevbar">
+                  <div class="kd-sevbar__track"><i class="s1"></i><i class="s2"></i><i class="s3"></i></div>
+                  <small id="kdSocMini">SOC 0%</small>
+                </div>
+              </div>
+              <svg class="sp" viewBox="0 0 100 34" preserveAspectRatio="none" hidden><polyline fill="none" stroke-width="2" points=""/></svg>
+            </div>
+
+            <button type="button" class="dc dc--btn kd-kpi" id="dkpiAi" title="Buka Riwayat Chat AI">
+              <div class="kd-kpi__top">
+                <span class="kd-kpi__ic kd-kpi__ic--green">W</span>
+                <small>Daya &amp; Aktivitas AI</small>
+              </div>
+              <div class="kd-kpi__body">
+                <div>
+                  <b><span id="kdPowerVal">0.00</span><em>W</em></b>
+                  <span class="dc__sub"><span id="dkpiAiCnt">0</span> chat AI · <span id="dkpiAiSub">0 sesi</span></span>
+                </div>
+                <div class="kd-dots-meta">
+                  <span><i style="background:#00A8E8"></i>PLN <b id="kdPlnW">0</b>W</span>
+                  <span><i style="background:#10B981"></i>Gen <b id="kdGenW">0</b>W</span>
+                </div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Center Hero Split: Left Radial Activity Clock + Right 5-Minute Report Decision Queue -->
+          <div class="kd-hero-grid">
+            <!-- Signature Radial Clock & Activity Feed -->
+            <div class="dc kd-clock-card">
+              <div class="kd-card-head">
+                <div>
+                  <h3>Aktivitas &amp; Siklus Hari Ini</h3>
+                  <p>Pantauan sensor ESP32, laporan berkala, dan percakapan AI dalam satu jam putar.</p>
+                </div>
+                <span class="dpill dpill--sm">Hari Ini</span>
+              </div>
+
+              <div class="kd-legend">
+                <span><i style="background:var(--navy)"></i>Sensor ESP32</span>
+                <span><i style="background:#F59E0B"></i>Laporan 5 Menit</span>
+                <span><i style="background:#10B981"></i>Chat Voxxy AI</span>
+                <span><i style="background:#EF4444"></i>Peringatan</span>
+              </div>
+
+              <div class="kd-clock-split">
+                <div class="kd-dial-wrap">
+                  <svg class="kd-dial" id="kdClock" viewBox="0 0 260 260" role="img" aria-label="Jam aktivitas 24 jam Vortex Hydro">
+                    <circle cx="130" cy="130" r="106" class="kd-dial__bg"/>
+                    <path id="kdClockSweep" class="kd-dial__sweep" d=""/>
+                    <circle cx="130" cy="130" r="90" class="kd-dial__ring"/>
+                    <circle cx="130" cy="130" r="68" class="kd-dial__ring"/>
+                    <circle cx="130" cy="130" r="46" class="kd-dial__ring"/>
+                    <text x="130" y="16" text-anchor="middle" class="kd-dial__lbl">00:00</text>
+                    <text x="247" y="134" text-anchor="middle" class="kd-dial__lbl">06:00</text>
+                    <text x="130" y="253" text-anchor="middle" class="kd-dial__lbl">12:00</text>
+                    <text x="14" y="134" text-anchor="middle" class="kd-dial__lbl">18:00</text>
+                    <line id="kdClockHand" x1="130" y1="130" x2="130" y2="30" class="kd-dial__hand"/>
+                    <g id="kdClockDots"></g>
+                    <circle cx="130" cy="130" r="34" class="kd-dial__core"/>
+                    <text x="130" y="128" text-anchor="middle" id="kdClockTime" class="kd-dial__time">--:--</text>
+                    <text x="130" y="143" text-anchor="middle" class="kd-dial__now">Sekarang</text>
+                  </svg>
+                </div>
+
+                <div class="kd-feed" id="kdTimeline">
+                  <div class="kd-feed__empty">Menunggu aktivitas sensor &amp; sistem hari ini…</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Queue: Laporan Per 5 Menit — Menunggu Keputusan (Review / Abaikan / Ambil) -->
+            <div class="dc kd-queue-card">
+              <div class="kd-card-head">
+                <div>
+                  <h3>Laporan Per 5 Menit</h3>
+                  <p>Terserah kamu mau ambil unduh atau abaikan tiap interval.</p>
+                </div>
+                <span class="kd-count-pill" id="kdRep5OpenPill">0 tersedia</span>
+              </div>
+
+              <div class="kd-qtabs" id="kdRep5QuickTabs">
+                <button type="button" class="is-on" data-rf="pending">Menunggu</button>
+                <button type="button" data-rf="taken">Diambil</button>
+                <button type="button" data-rf="skipped">Diabaikan</button>
+                <button type="button" class="kd-qtabs__more" id="kdOpenAllRep5">Semua →</button>
+              </div>
+
+              <div class="kd-queue-list" id="kdRep5Queue">
+                <div class="kd-feed__empty">Memuat riwayat interval 5 menit dari Supabase…</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom 3-Column Bento Analytics Strip (Parameter Targets · Live 60s Curve · Energy & AI Impact) -->
+          <div class="kd-bottom-grid">
+            <!-- Col 1: Parameter Target Drift -->
+            <div class="dc kd-targets-card">
+              <div class="kd-card-head">
+                <div>
+                  <h3>Profil Parameter Prototipe</h3>
+                  <p>Posisi nilai sensor terhadap rentang kerja optimal.</p>
+                </div>
+                <span class="dpill dpill--sm">Live</span>
+              </div>
+              <div class="kd-targets" id="kdTargets"></div>
+            </div>
+
+            <!-- Col 2: Live 60-Second Operational Curve -->
+            <div class="dc dchart-card kd-curve-card">
+              <h3>Analisis Kurva 60 Detik
+                <span class="dtabs" id="dtabs">
+                  <button type="button" aria-pressed="true" data-k="debit">Debit</button>
+                  <button type="button" aria-pressed="false" data-k="vbat">Baterai</button>
+                  <button type="button" aria-pressed="false" data-k="rpmShaft">Poros</button>
+                  <button type="button" aria-pressed="false" data-k="rpmGen">Gen</button>
+                </span>
+              </h3>
+              <svg class="dchart" id="dch" viewBox="0 0 600 250" role="img" aria-label="Grafik data sensor"></svg>
+            </div>
+
+            <!-- Col 3: Energy & AI Impact Columns -->
+            <div class="dc kd-impact-card">
+              <div class="kd-card-head">
+                <div>
+                  <h3>Ringkasan Energi &amp; AI</h3>
+                  <p>Akumulasi energi ESP32 &amp; percakapan terbaru.</p>
+                </div>
+                <button type="button" class="drecent__all" id="dopenRepBtn">Lap. 24j →</button>
+              </div>
+              <div class="kd-impact-big">
+                <b id="kdEnergyNet">0.00 Wh</b>
+                <span id="kdEnergySub">Masuk 0 Wh · Keluar 0 Wh</span>
+              </div>
+              <div class="kd-impact-bars" id="kdImpactBars"></div>
+              <div class="kd-mini-recent">
+                <div class="drecent__head">
+                  <h4>Chat AI Terbaru</h4>
+                  <button type="button" class="drecent__all" id="dviewAllAi">Semua →</button>
+                </div>
+                <div class="drecent__list" id="drecentAi"><p style="margin:0;font-size:.8rem;color:var(--muted)">Memuat ringkasan AI…</p></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== PANE 2: DEDICATED LAPORAN PER 5 MENIT ==================== -->
+        <section class="kd-rep5-pane" data-sec="laporan-5m" hidden>
+          <div class="dc kd-rep5-hero">
+            <div>
+              <span class="eyebrow">Arsip Berkala Otomatis</span>
+              <h2>Laporan Sensor Per 5 Menit</h2>
+              <p>Setiap 5 menit operasi ESP32 otomatis diringkas menjadi paket laporan terpisah. Kamu bebas memilih paket mana yang ingin <strong>diambil (unduh CSV / salin)</strong> atau <strong>diabaikan</strong>.</p>
+            </div>
+            <div class="kd-rep5-hero__act">
+              <span class="dpill mono" id="kdRep5TimerBig">Berikutnya: 05:00</span>
+              <button type="button" class="dpill" id="kdRep5Reload">Muat Ulang</button>
+              <button type="button" class="dpill" id="kdRep5ExportAll">Unduh Semua CSV</button>
+              <button type="button" class="kd-cta" id="kdRep5SnapBtn">+ Buat Paket Sekarang</button>
+            </div>
+          </div>
+
+          <div class="dgrid">
+            <div class="dc"><small>Total Paket 5 Menit</small><b id="kdR5Tot">0</b><span class="dc__sub">Dari log Supabase &amp; sesi live</span></div>
+            <div class="dc"><small>Menunggu Keputusan</small><b id="kdR5Wait">0</b><span class="dc__sub">Belum diambil maupun diabaikan</span></div>
+            <div class="dc"><small>Sudah Diambil</small><b id="kdR5Take">0</b><span class="dc__sub">Tersimpan / telah diunduh</span></div>
+            <div class="dc"><small>Diabaikan</small><b id="kdR5Skip">0</b><span class="dc__sub">Dapat dipulihkan kapan saja</span></div>
+          </div>
+
+          <div class="dc kd-rep5-bar">
+            <div class="kd-qtabs" id="kdRep5FullTabs">
+              <button type="button" class="is-on" data-rf="all">Semua Paket</button>
+              <button type="button" data-rf="pending">Menunggu</button>
+              <button type="button" data-rf="taken">Diambil</button>
+              <button type="button" data-rf="skipped">Diabaikan</button>
+            </div>
+            <button type="button" class="dpill dpill--sm" id="kdRep5ResetState">Reset Status Pilihan</button>
+          </div>
+
+          <div class="kd-rep5-grid" id="kdRep5FullList">
+            <div class="dc dai__empty">Memuat daftar laporan per 5 menit dari Supabase…</div>
+          </div>
+        </section>
+
+        <!-- ==================== PANE 3: SENSOR LANGSUNG & GRAFIK MENDALAM ==================== -->
+        <section class="dbento" data-sec="sensor" hidden>
           <div class="dbento__main">
-            <!-- 4 KPI Cards -->
-            <div class="dgrid" data-sec="ringkasan sensor">
-              <div class="dc" data-c="debit">
-                <div class="dc__top"><small>Debit Air</small><span class="dc__ic">Q</span></div>
-                <b><span>0</span><em>L/s</em></b>
-                <svg class="sp" viewBox="0 0 100 34" preserveAspectRatio="none"><polyline fill="none" stroke-width="2" points=""/></svg>
-              </div>
-              <div class="dc" data-c="vbat">
-                <div class="dc__top"><small>Tegangan Baterai</small><span class="dc__ic">V</span></div>
-                <b><span>0</span><em>V</em></b>
-                <svg class="sp" viewBox="0 0 100 34" preserveAspectRatio="none"><polyline fill="none" stroke-width="2" points=""/></svg>
-              </div>
+            <div class="dgrid">
               <div class="dc" data-c="rpmShaft">
-                <div class="dc__top"><small>RPM Poros</small><span class="dc__ic">ω</span></div>
+                <div class="dc__top"><small>RPM Poros Utama</small><span class="dc__ic">ω</span></div>
                 <b><span>0</span><em>RPM</em></b>
                 <svg class="sp" viewBox="0 0 100 34" preserveAspectRatio="none"><polyline fill="none" stroke-width="2" points=""/></svg>
               </div>
-              <button type="button" class="dc dc--btn" id="dkpiAi" title="Buka Riwayat Chat AI">
-                <div class="dc__top"><small>Percakapan AI</small><span class="dc__ic">AI</span></div>
-                <b><span id="dkpiAiCnt">0</span><em>chat</em></b>
-                <span class="dc__sub" id="dkpiAiSub">0 sesi · 0 pesan</span>
-              </button>
+              <div class="dc" data-c="rpmGen">
+                <div class="dc__top"><small>RPM Generator</small><span class="dc__ic">G</span></div>
+                <b><span>0</span><em>RPM</em></b>
+                <svg class="sp" viewBox="0 0 100 34" preserveAspectRatio="none"><polyline fill="none" stroke-width="2" points=""/></svg>
+              </div>
+              <div class="dc">
+                <div class="dc__top"><small>Daya PLN Masuk</small><span class="dc__ic">IN</span></div>
+                <b><span id="kdSensPln">0.00</span><em>W</em></b>
+                <span class="dc__sub">Total <span id="kdSensEin">0.00</span> Wh</span>
+              </div>
+              <div class="dc">
+                <div class="dc__top"><small>Daya Generator Keluar</small><span class="dc__ic">OUT</span></div>
+                <b><span id="kdSensGen">0.00</span><em>W</em></b>
+                <span class="dc__sub">Total <span id="kdSensEout">0.00</span> Wh</span>
+              </div>
             </div>
 
-            <!-- Insights Row -->
-            <div class="drow">
-              <div class="dc dchart-card" data-sec="ringkasan grafik">
-                <h3>Analisis Operasional · 60 Detik
-                  <span class="dtabs" id="dtabs">
-                    <button type="button" aria-pressed="true" data-k="debit">Debit</button>
-                    <button type="button" aria-pressed="false" data-k="vbat">Baterai</button>
-                    <button type="button" aria-pressed="false" data-k="rpmShaft">RPM Poros</button>
-                    <button type="button" aria-pressed="false" data-k="rpmGen">RPM Generator</button>
-                  </span>
-                </h3>
-                <svg class="dchart" id="dch" viewBox="0 0 600 250" role="img" aria-label="Grafik data sensor"></svg>
+            <div class="dc">
+              <h3 style="margin:0 0 14px">Kinerja Turbin &amp; Log Sensor Langsung</h3>
+              <div class="dgau">
+                <div><svg viewBox="0 0 120 120"><circle class="arc" cx="60" cy="60" r="48" pathLength="100" stroke="rgba(127,127,127,.18)" stroke-dasharray="75 100"/><circle class="arc" id="grpm" cx="60" cy="60" r="48" pathLength="100" stroke="var(--cyan)" stroke-dasharray="75 100" stroke-dashoffset="75"/><text x="60" y="66" id="grpmt">0</text></svg><small>RPM Poros</small></div>
+                <div><svg viewBox="0 0 120 120"><circle class="arc" cx="60" cy="60" r="48" pathLength="100" stroke="rgba(127,127,127,.18)" stroke-dasharray="75 100"/><circle class="arc" id="geff" cx="60" cy="60" r="48" pathLength="100" stroke="var(--ok)" stroke-dasharray="75 100" stroke-dashoffset="75"/><text x="60" y="66" id="geft">0</text></svg><small>RPM Generator</small></div>
               </div>
-
-              <div class="dc" data-sec="ringkasan sensor">
-                <h3 style="margin:0 0 14px">Kinerja Turbin</h3>
-                <div class="dgau">
-                  <div><svg viewBox="0 0 120 120"><circle class="arc" cx="60" cy="60" r="48" pathLength="100" stroke="rgba(127,127,127,.18)" stroke-dasharray="75 100"/><circle class="arc" id="grpm" cx="60" cy="60" r="48" pathLength="100" stroke="var(--cyan)" stroke-dasharray="75 100" stroke-dashoffset="75"/><text x="60" y="66" id="grpmt">0</text></svg><small>RPM Poros</small></div>
-                  <div><svg viewBox="0 0 120 120"><circle class="arc" cx="60" cy="60" r="48" pathLength="100" stroke="rgba(127,127,127,.18)" stroke-dasharray="75 100"/><circle class="arc" id="geff" cx="60" cy="60" r="48" pathLength="100" stroke="var(--ok)" stroke-dasharray="75 100" stroke-dashoffset="75"/><text x="60" y="66" id="geft">0</text></svg><small>RPM Generator</small></div>
-                </div>
-                <div class="dlog__head">
-                  <span>Log Aktivitas Prototipe</span>
-                  <button type="button" class="dpill dpill--sm" id="dlogClear">Bersihkan Log</button>
-                </div>
-                <ul class="dlog" id="dlog"></ul>
+              <div class="dlog__head">
+                <span>Log Aktivitas Prototipe</span>
+                <button type="button" class="dpill dpill--sm" id="dlogClear">Bersihkan Log</button>
               </div>
+              <ul class="dlog" id="dlog"></ul>
             </div>
           </div>
 
-          <!-- Right Dark Live Monitor Rail (Matching Dashboard.mp4 V35 Dark Monitor Card) -->
-          <aside class="dbento__side" data-sec="ringkasan sensor">
+          <aside class="dbento__side">
             <div class="dvitals">
               <div class="dvitals__head">
-                <div><b>Monitor Langsung Vortex</b><small>Prototipe Sirkulasi Tertutup</small></div>
-                <span class="dvitals__live"><i></i>LIVE</span>
+                <div><b>Monitor Langsung ESP32</b><small>Supabase Real-Time Sync</small></div>
+                <span class="dvitals__live" id="kdVitalsBadge"><i></i>LIVE</span>
               </div>
               <div class="dvitals__grid">
                 <div class="dvit"><span>Debit Q</span><b id="dvDebit">0.00</b><small>L/s</small></div>
                 <div class="dvit"><span>RPM Gen</span><b id="dvRpmg">0</b><small>RPM</small></div>
                 <div class="dvit"><span>Baterai</span><b id="dvVbat">0.00</b><small>Volt</small></div>
-                <div class="dvit"><span>Estimasi Daya</span><b id="dvDaya">0.00</b><small>Watt</small></div>
+                <div class="dvit"><span>Daya Gen</span><b id="dvDaya">0.00</b><small>Watt</small></div>
               </div>
               <svg class="dvitals__wave" viewBox="0 0 280 56" fill="none" aria-hidden="true">
                 <path class="svg-chute-flow" d="M0 32 Q20 12 40 32 T80 32 T120 28 T160 16 T200 34 T240 24 T280 32" stroke="var(--cyan)" stroke-width="2.2" stroke-dasharray="8 6" stroke-linecap="round"/>
                 <path d="M0 42 Q35 28 70 42 T140 42 T210 38 T280 42" stroke="rgba(16,185,129,.55)" stroke-width="1.6"/>
               </svg>
             </div>
-
-            <div class="dc drecent">
-              <div class="drecent__head">
-                <h3>Chat AI Terbaru</h3>
-                <button type="button" class="drecent__all" id="dviewAllAi">Semua →</button>
-              </div>
-              <div class="drecent__list" id="drecentAi"><p style="margin:0;font-size:.82rem;color:var(--muted)">Memuat ringkasan AI…</p></div>
-            </div>
           </aside>
+        </section>
+
+        <!-- Kestrel-Style Review & Confirm Modal for 5-Minute Reports -->
+        <div class="kd-modal-ov" id="kdRepModal" hidden role="dialog" aria-modal="true" aria-labelledby="kdModTitle">
+          <div class="kd-modal">
+            <div class="kd-modal__head">
+              <div>
+                <span class="kd-modal__tag" id="kdModTag">LAPORAN INTERVAL 5 MENIT</span>
+                <h2 id="kdModTitle">Pratinjau Laporan Sensor</h2>
+                <p id="kdModSub">Periksa rincian data sebelum memutuskan untuk mengambil atau mengabaikan.</p>
+              </div>
+              <button type="button" class="vx-auth__close" id="kdModClose" aria-label="Tutup pratinjau">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </button>
+            </div>
+            <div class="kd-modal__body">
+              <div class="kd-modal__hero">
+                <div>
+                  <small>Rentang Pengamatan</small>
+                  <strong id="kdModWindow">—</strong>
+                </div>
+                <span class="dpill dpill--sm" id="kdModSamples">0 sampel</span>
+              </div>
+              <svg class="kd-modal__spark" id="kdModSpark" viewBox="0 0 460 110" aria-label="Kurva mini laporan 5 menit"></svg>
+              <div class="kd-modal__stats" id="kdModStats"></div>
+              <div class="kd-modal__checks" id="kdModChecks"></div>
+            </div>
+            <div class="kd-modal__foot">
+              <button type="button" class="dpill" id="kdModSkip">Abaikan</button>
+              <button type="button" class="dpill" id="kdModCopy">Salin Ringkasan</button>
+              <button type="button" class="kd-cta" id="kdModTake">✓ Ambil &amp; Unduh CSV</button>
+            </div>
+          </div>
         </div>
 
         <!-- DEDICATED 24-HOUR DAILY REPORT PANE (Sidebar Icon: Laporan Harian) -->
@@ -1622,7 +1867,7 @@
   <script src="js/lib/three.min.js"></script>
   <script src="js/hero-liquid.js?v=9"></script>
   <script src="js/app.js?v=27"></script>
-  <script src="js/dashboard.js?v=9"></script>
+  <script src="js/dashboard.js?v=10"></script>
   <script src="js/i18n.js?v=21"></script>
   <script src="js/ai-assistant.js?v=11" defer></script>
 </body>

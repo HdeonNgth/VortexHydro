@@ -329,10 +329,10 @@
   page.insertBefore(locked, dashEl);
 
   var VIEWS = {
-    ringkasan: ['Selamat Datang Kembali,', 'Admin Vortex', 'Pantau telemetri prototipe turbin pusaran, laporan harian, dan aktivitas Vortex Hydro AI secara terpadu.', 'Ringkasan'],
-    sensor: ['Sensor', 'Langsung', 'Debit air, tegangan baterai, RPM poros utama, RPM generator, serta monitor langsung prototipe.', 'Sensor'],
-    grafik: ['Grafik', '60 Detik', 'Tren sensor prototipe selama 60 detik terakhir. Arahkan kursor pada kurva untuk melihat nilai detail.', 'Grafik'],
-    laporan: ['Laporan', '24 Jam Terakhir', 'Ringkasan singkat kejadian hari ini: aktivitas chat AI, deteksi percakapan tidak pantas, gangguan sistem, dan log admin.', 'Laporan Harian'],
+    ringkasan: ['Selamat Datang,', 'Admin Vortex', 'Pantau sensor ESP32, laporan berkala 5 menit, dan aktivitas Voxxy AI dalam satu tampilan.', 'Ringkasan'],
+    'laporan-5m': ['Laporan', 'Per 5 Menit', 'Pilih paket laporan sensor tiap 5 menit yang ingin kamu ambil (unduh CSV / salin) atau abaikan.', 'Laporan 5 Menit'],
+    sensor: ['Sensor', '& Grafik Langsung', 'Pembacaan langsung ESP32 dari Supabase, daya PLN/generator, indikator RPM, dan log prototipe.', 'Sensor'],
+    laporan: ['Laporan', '24 Jam Terakhir', 'Ringkasan singkat kejadian hari ini: aktivitas chat AI, deteksi percakapan tidak pantas, dan log admin.', 'Laporan Harian'],
     'ai-chat': ['Riwayat', 'Chat AI', 'Pantau seluruh percakapan pengunjung berdasarkan sesi, cari kata kunci, filter tanggal, atau bersihkan data lama.', 'Riwayat Chat AI'],
     audit: ['Audit Log', '& Pembersihan', 'Catatan transparansi aktivitas pemantauan dan moderasi Administrator beserta kontrol pembersihan log.', 'Audit Log']
   };
@@ -365,7 +365,12 @@
       var label = (v === 'ringkasan' && authState.displayName) ? authState.displayName : t[1];
       $('dtitle').innerHTML = esc(t[0]) + ' <em>' + esc(label) + '</em>';
     }
-    if ($('dsub')) $('dsub').textContent = t[2];
+    if ($('dsub') && v !== 'ringkasan') {
+      $('dsub').textContent = t[2];
+    } else if ($('dsub') && v === 'ringkasan') {
+      $('dsub').innerHTML = '<span id="kdDate"></span> · <span id="kdSummaryLine"></span>';
+      updateExecutiveHeaderLine();
+    }
     if ($('dcrumb')) $('dcrumb').textContent = t[3];
     filterPane();
     requestAnimationFrame(placeLens);
@@ -373,12 +378,15 @@
       if (v === 'ai-chat') { loadAiStats(); loadAiList(); }
       else if (v === 'audit') { loadAiAudit(); }
       else if (v === 'laporan') { loadDailyReport(false); }
+      else if (v === 'laporan-5m') { renderFiveMinReports(); }
     }
   }
   if (bar) bar.addEventListener('click', function (e) { var b = e.target.closest('button[data-v]'); if (b) showPane(b.dataset.v); });
   if ($('dlogout')) $('dlogout').addEventListener('click', performAdminLogout);
   if ($('dopenAiBtn')) $('dopenAiBtn').addEventListener('click', function () { showPane('ai-chat'); });
   if ($('dopenRepBtn')) $('dopenRepBtn').addEventListener('click', function () { showPane('laporan'); });
+  if ($('kdKpiRep5')) $('kdKpiRep5').addEventListener('click', function () { showPane('laporan-5m'); });
+  if ($('kdOpenAllRep5')) $('kdOpenAllRep5').addEventListener('click', function () { showPane('laporan-5m'); });
   if ($('dkpiAi')) $('dkpiAi').addEventListener('click', function () { showPane('ai-chat'); });
   if ($('dviewAllAi')) $('dviewAllAi').addEventListener('click', function () { showPane('ai-chat'); });
   if ($('drepGoChat')) $('drepGoChat').addEventListener('click', function () { showPane('ai-chat'); });
@@ -861,11 +869,12 @@
       }
     });
     K.forEach(function (k) {
-      var c = document.querySelector('[data-c="' + k + '"]');
-      if (c) {
-        c.querySelector('b span').textContent = D[k].toFixed(fmt[k]);
-        c.querySelector('polyline').setAttribute('points', hist[k].length > 1 ? spark(k) : '');
-      }
+      document.querySelectorAll('[data-c="' + k + '"]').forEach(function (c) {
+        var spn = c.querySelector('b span');
+        if (spn) spn.textContent = D[k].toFixed(fmt[k]);
+        var pl = c.querySelector('polyline');
+        if (pl) pl.setAttribute('points', hist[k].length > 1 ? spark(k) : '');
+      });
     });
     if ($('dvDebit')) $('dvDebit').textContent = D.debit.toFixed(2);
     if ($('dvRpmg')) $('dvRpmg').textContent = Math.round(D.rpmGen);
@@ -879,17 +888,591 @@
     if ($('grpmt')) $('grpmt').textContent = Math.round(D.rpmShaft);
     if ($('geff')) $('geff').style.strokeDashoffset = 75 - Math.min(1, D.rpmGen / 900) * 75;
     if ($('geft')) $('geft').textContent = Math.round(D.rpmGen);
+
+    // Kestrel Executive KPIs & Analytics Sync
+    if ($('kdDebitSub')) $('kdDebitSub').textContent = 'Puncak ' + Math.max(peakStats.debit, D.debit).toFixed(2) + ' L/s';
+    if ($('kdRpmMini')) $('kdRpmMini').textContent = 'Poros ' + Math.round(D.rpmShaft) + ' · Gen ' + Math.round(D.rpmGen) + ' RPM';
+    if ($('kdSocMini')) $('kdSocMini').textContent = 'SOC ' + Math.round(Number(liveData.bessSoc) || 0) + '%';
+    var plnW = Number(liveData.plnInW) || 0;
+    var genW = Number(liveData.daya) || 0;
+    if ($('kdPowerVal')) $('kdPowerVal').textContent = (genW > 0 ? genW : plnW).toFixed(2);
+    if ($('kdPlnW')) $('kdPlnW').textContent = plnW.toFixed(1);
+    if ($('kdGenW')) $('kdGenW').textContent = genW.toFixed(1);
+    if ($('kdSensPln')) $('kdSensPln').textContent = plnW.toFixed(2);
+    if ($('kdSensGen')) $('kdSensGen').textContent = genW.toFixed(2);
+    if ($('kdSensEin')) $('kdSensEin').textContent = (Number(liveData.eInWh) || 0).toFixed(2);
+    if ($('kdSensEout')) $('kdSensEout').textContent = (Number(liveData.eOutWh) || 0).toFixed(2);
+    if ($('kdVitalsBadge')) $('kdVitalsBadge').innerHTML = '<i></i>' + (liveData.online ? 'LIVE' : 'STANDBY');
+
     var st = $('dst');
     if (st) {
       if (liveData.online) { st.classList.remove('off'); st.classList.add('ok'); st.lastChild.textContent = 'LIVE · ESP32'; }
       else if (liveData.hasData) { st.classList.remove('ok'); st.classList.add('off'); st.lastChild.textContent = 'STANDBY · ESP32'; }
       else { st.classList.remove('ok'); st.classList.add('off'); st.lastChild.textContent = 'MENUNGGU SENSOR'; }
     }
+    renderMiniBars();
+    renderParameterTargets();
+    renderImpactBars();
+    updateExecutiveHeaderLine();
     if (hist[tab].length) chart();
     else if ($('dch')) $('dch').innerHTML = '';
   }
 
-  /* ---------- 5b. Live Supabase ESP32 Telemetry Connector (live_telemetry & telemetry_log) ---------- */
+  /* ---------- 5a. Executive Visual Modules (Radial Clock · Mini Bars · Target Drift · Impact) ---------- */
+  var kdEvents = [];
+  function pushClockEvent(kind, title, pillText, pillCls, tsMs) {
+    var d = new Date(tsMs || Date.now());
+    kdEvents.unshift({
+      kind: kind, // 'sensor' | 'report' | 'ai' | 'warn'
+      title: title,
+      pill: pillText || 'Selesai',
+      pillCls: pillCls || '',
+      ts: d.getTime(),
+      hm: d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+    });
+    if (kdEvents.length > 24) kdEvents.length = 24;
+    renderRadialClock();
+  }
+
+  function renderMiniBars() {
+    var el = $('kdBarDebit');
+    if (!el) return;
+    var arr = hist.debit.slice(-10);
+    while (arr.length < 10) arr.unshift(0);
+    var mx = Math.max.apply(null, arr.concat([0.5]));
+    el.innerHTML = arr.map(function (v) {
+      var pct = Math.max(12, Math.round((v / mx) * 100));
+      return '<i style="height:' + pct + '%"></i>';
+    }).join('');
+  }
+
+  function renderParameterTargets() {
+    var box = $('kdTargets');
+    if (!box) return;
+    var items = [
+      { name: 'Debit Air', sub: 'Target 0.3–0.8 L/s', val: D.debit || 0, max: 1.2, zoneL: 25, zoneW: 42, unit: 'L/s', col: '#00A8E8', dec: 2 },
+      { name: 'Tegangan Bat.', sub: 'Target 11–13.5 V', val: D.vbat || 0, max: 15, zoneL: 72, zoneW: 18, unit: 'V', col: '#F59E0B', dec: 2 },
+      { name: 'RPM Poros', sub: 'Target 80–240 RPM', val: D.rpmShaft || 0, max: 400, zoneL: 20, zoneW: 40, unit: 'RPM', col: '#8B5CF6', dec: 0 },
+      { name: 'RPM Generator', sub: 'Target 300–850 RPM', val: D.rpmGen || 0, max: 1000, zoneL: 30, zoneW: 55, unit: 'RPM', col: '#10B981', dec: 0 }
+    ];
+    box.innerHTML = items.map(function (it) {
+      var pct = Math.max(3, Math.min(100, (it.val / it.max) * 100));
+      return '<div class="kd-trow">' +
+        '<div class="kd-trow__lbl"><strong>' + it.name + '</strong><small>' + it.sub + '</small></div>' +
+        '<div class="kd-trow__bar"><span class="kd-trow__zone" style="left:' + it.zoneL + '%;width:' + it.zoneW + '%"></span><span class="kd-trow__fill" style="width:' + pct.toFixed(1) + '%;background:' + it.col + '"></span></div>' +
+        '<span class="kd-trow__val">' + it.val.toFixed(it.dec) + ' ' + it.unit + '</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderImpactBars() {
+    var box = $('kdImpactBars');
+    if (!box) return;
+    var eIn = Number(liveData.eInWh) || 0;
+    var eOut = Number(liveData.eOutWh) || 0;
+    var taken = rep5List.filter(function (r) { return getRep5Status(r.id) === 'taken'; }).length;
+    var chats = Number(($('dkpiAiCnt') && $('dkpiAiCnt').textContent) || 0);
+    if ($('kdEnergyNet')) $('kdEnergyNet').textContent = eOut.toFixed(2) + ' Wh';
+    if ($('kdEnergySub')) $('kdEnergySub').textContent = 'Masuk ' + eIn.toFixed(1) + ' Wh · Keluar ' + eOut.toFixed(1) + ' Wh';
+    var cols = [
+      { lbl: 'PLN Wh', v: eIn, max: Math.max(eIn, 100), col: '#00A8E8' },
+      { lbl: 'Gen Wh', v: eOut, max: Math.max(eOut, 100), col: '#10B981' },
+      { lbl: 'Lap. 5m', v: taken, max: Math.max(taken, 5), col: '#F59E0B' },
+      { lbl: 'Chat AI', v: chats, max: Math.max(chats, 10), col: '#111827' }
+    ];
+    box.innerHTML = cols.map(function (c) {
+      var h = Math.max(12, Math.min(100, Math.round((c.v / (c.max || 1)) * 100)));
+      return '<div class="kd-ibar" title="' + c.lbl + ': ' + c.v + '"><div class="kd-ibar__col" style="height:' + h + '%;background:' + c.col + '"></div><small>' + c.lbl + '</small></div>';
+    }).join('');
+  }
+
+  function renderRadialClock() {
+    var now = new Date();
+    var mins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+    var frac = mins / 1440;
+    var ang = frac * Math.PI * 2 - Math.PI / 2;
+    var rHand = 98, cx = 130, cy = 130;
+    var hx = cx + Math.cos(ang) * rHand;
+    var hy = cy + Math.sin(ang) * rHand;
+    if ($('kdClockHand')) {
+      $('kdClockHand').setAttribute('x2', hx.toFixed(1));
+      $('kdClockHand').setAttribute('y2', hy.toFixed(1));
+    }
+    if ($('kdClockSweep')) {
+      var rS = 104;
+      var sx = cx + Math.cos(ang) * rS;
+      var sy = cy + Math.sin(ang) * rS;
+      var large = frac > 0.5 ? 1 : 0;
+      $('kdClockSweep').setAttribute('d', 'M' + cx + ',' + cy + ' L' + cx + ',' + (cy - rS) + ' A' + rS + ',' + rS + ' 0 ' + large + ',1 ' + sx.toFixed(1) + ',' + sy.toFixed(1) + ' Z');
+    }
+    if ($('kdClockTime')) {
+      $('kdClockTime').textContent = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    }
+    var dotsG = $('kdClockDots');
+    if (dotsG) {
+      var ringMap = { sensor: 90, report: 68, ai: 46, warn: 90 };
+      var colMap = { sensor: '#041B36', report: '#F59E0B', ai: '#10B981', warn: '#EF4444' };
+      dotsG.innerHTML = kdEvents.slice(0, 14).map(function (ev, idx) {
+        var ed = new Date(ev.ts);
+        var em = ed.getHours() * 60 + ed.getMinutes();
+        var ea = (em / 1440) * Math.PI * 2 - Math.PI / 2 + (idx % 3 - 1) * 0.04;
+        var er = ringMap[ev.kind] || 68;
+        var px = cx + Math.cos(ea) * er;
+        var py = cy + Math.sin(ea) * er;
+        return '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4.2" fill="' + (colMap[ev.kind] || '#00A8E8') + '" stroke="#fff" stroke-width="1.4"><title>' + esc(ev.hm + ' · ' + ev.title) + '</title></circle>';
+      }).join('');
+    }
+    var feed = $('kdTimeline');
+    if (feed) {
+      var dotCol = { sensor: 'var(--navy)', report: '#F59E0B', ai: '#10B981', warn: '#EF4444' };
+      feed.innerHTML = kdEvents.length ? kdEvents.slice(0, 8).map(function (ev) {
+        return '<div class="kd-feed__item">' +
+          '<time>' + esc(ev.hm) + '</time>' +
+          '<i class="kd-feed__dot" style="background:' + (dotCol[ev.kind] || 'var(--cyan)') + '"></i>' +
+          '<span class="kd-feed__txt">' + esc(ev.title) + '</span>' +
+          '<span class="kd-feed__pill ' + esc(ev.pillCls) + '">' + esc(ev.pill) + '</span>' +
+        '</div>';
+      }).join('') : '<div class="kd-feed__empty">Belum ada aktivitas hari ini.</div>';
+    }
+  }
+
+  function updateExecutiveHeaderLine() {
+    var dEl = $('kdDate');
+    if (dEl) {
+      dEl.textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+    var sEl = $('kdSummaryLine');
+    if (sEl) {
+      var pending = rep5List.filter(function (r) { return getRep5Status(r.id) === 'pending'; }).length;
+      var sensorTxt = liveData.online ? 'Sensor ESP32 aktif LIVE' : (liveData.hasData ? 'Sensor ESP32 standby (data terakhir termuat)' : 'Menunggu sinyal ESP32');
+      sEl.textContent = sensorTxt + ' · ' + pending + ' laporan 5 menit menunggu keputusan';
+    }
+  }
+
+  /* ---------- 5b. Per-5-Minute Telemetry Report Engine (Ambil / Abaikan / Pratinjau / CSV) ---------- */
+  var REP5_KEY = 'vx_rep5_decisions_v1';
+  var REP5_INTERVAL_MS = 5 * 60 * 1000;
+  var rep5Decisions = {};
+  try { rep5Decisions = JSON.parse(localStorage.getItem(REP5_KEY) || '{}') || {}; } catch (e) { rep5Decisions = {}; }
+  var rep5List = [];
+  var rep5LiveSamples = [];
+  var rep5NextAt = Date.now() + REP5_INTERVAL_MS;
+  var rep5QuickFilter = 'pending';
+  var rep5FullFilter = 'all';
+  var rep5ActiveModalId = null;
+  var clockTimer = null;
+
+  function saveRep5Decisions() {
+    try { localStorage.setItem(REP5_KEY, JSON.stringify(rep5Decisions)); } catch (e) {}
+  }
+  function getRep5Status(id) { return rep5Decisions[id] || 'pending'; }
+  function setRep5Status(id, status) {
+    rep5Decisions[id] = status;
+    saveRep5Decisions();
+    renderFiveMinReports();
+    renderImpactBars();
+    updateExecutiveHeaderLine();
+  }
+
+  function summarizeBucket(id, label, sublabel, rows, createdTs) {
+    var n = rows.length || 1;
+    var sumD = 0, maxD = 0, sumV = 0, sumRs = 0, sumRg = 0, maxRg = 0, sumW = 0, sumInWh = 0, sumOutWh = 0;
+    rows.forEach(function (r) {
+      var dv = Number(r.debit) || 0;
+      var vv = Number(r.vbat) || 0;
+      var rs = Number(r.rpm_shaft != null ? r.rpm_shaft : r.rpmShaft) || 0;
+      var rg = Number(r.rpm_gen != null ? r.rpm_gen : r.rpmGen) || 0;
+      var pw = Number(r.out_peak_w != null ? r.out_peak_w : (r.daya || r.gen_out_w)) || 0;
+      sumD += dv; if (dv > maxD) maxD = dv;
+      sumV += vv; sumRs += rs; sumRg += rg; if (rg > maxRg) maxRg = rg;
+      sumW += pw;
+      sumInWh += Number(r.in_wh) || 0;
+      sumOutWh += Number(r.out_wh) || 0;
+    });
+    return {
+      id: id,
+      label: label,
+      sublabel: sublabel,
+      samples: rows.length,
+      createdTs: createdTs || Date.now(),
+      avgDebit: sumD / n,
+      peakDebit: maxD,
+      avgVbat: sumV / n,
+      avgRpmShaft: sumRs / n,
+      avgRpmGen: sumRg / n,
+      peakRpmGen: maxRg,
+      avgPowerW: sumW / n,
+      inWh: sumInWh,
+      outWh: sumOutWh,
+      rows: rows
+    };
+  }
+
+  function fmtOpRange(secStart, secEnd) {
+    var f = function (s) {
+      var m = Math.floor(Math.max(0, s) / 60);
+      var r = Math.floor(Math.max(0, s) % 60);
+      return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+    };
+    return 'Menit ' + f(secStart) + ' – ' + f(secEnd);
+  }
+
+  function buildFiveMinBucketsFromLogs(rows) {
+    if (!Array.isArray(rows) || !rows.length) return [];
+    // Rows arrive ascending by id; detect ESP32 reboot resets when op_s drops
+    var sessions = [];
+    var curSess = [];
+    var prevOp = -1;
+    rows.forEach(function (r) {
+      var op = Number(r.op_s) || 0;
+      if (prevOp >= 0 && op + 10 < prevOp) {
+        if (curSess.length) sessions.push(curSess);
+        curSess = [];
+      }
+      curSess.push(r);
+      prevOp = op;
+    });
+    if (curSess.length) sessions.push(curSess);
+
+    var out = [];
+    sessions.forEach(function (sessRows, sIdx) {
+      var map = {};
+      var order = [];
+      sessRows.forEach(function (r) {
+        var op = Number(r.op_s) || 0;
+        var bIdx = Math.floor(op / 300); // 300 seconds = 5 minutes
+        if (!map[bIdx]) { map[bIdx] = []; order.push(bIdx); }
+        map[bIdx].push(r);
+      });
+      order.forEach(function (bIdx) {
+        var bRows = map[bIdx];
+        var firstId = bRows[0].id;
+        var lastId = bRows[bRows.length - 1].id;
+        var startS = bIdx * 300;
+        var endS = startS + 300;
+        var id = 'log-s' + (sIdx + 1) + '-b' + bIdx + '-' + firstId;
+        var lbl = 'Laporan 5 Menit · ' + fmtOpRange(startS, endS);
+        var sub = 'Sesi ESP32 #' + (sIdx + 1) + ' · ID log #' + firstId + '–#' + lastId;
+        out.push(summarizeBucket(id, lbl, sub, bRows, Date.now() - (sessions.length - 1 - sIdx) * 300000));
+      });
+    });
+    out.reverse(); // newest first
+    return out;
+  }
+
+  function loadFiveMinReports() {
+    if (authState.role !== 'admin') return Promise.resolve();
+    var url = SUPA_URL + '/rest/v1/telemetry_log?select=id,op_s,ts,dt_s,in_wh,out_wh,in_peak_w,out_peak_w,debit,vbat,rpm_shaft,rpm_gen,bess_soc&order=id.desc&limit=600';
+    return fetch(url, { headers: supaRestHeaders(), cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        if (!Array.isArray(rows) || !rows.length) { renderFiveMinReports(); return; }
+        rows.reverse();
+        var logBuckets = buildFiveMinBucketsFromLogs(rows);
+        // Keep any manual/live snapshots created in this browser session
+        var manualSnaps = rep5List.filter(function (x) { return String(x.id).indexOf('live-') === 0; });
+        rep5List = manualSnaps.concat(logBuckets);
+        renderFiveMinReports();
+        renderImpactBars();
+        updateExecutiveHeaderLine();
+        if (logBuckets.length) {
+          pushClockEvent('report', logBuckets.length + ' paket laporan 5 menit siap ditinjau', 'Siap', 'is-wait', Date.now());
+        }
+      })
+      .catch(function () { renderFiveMinReports(); });
+  }
+
+  function createFiveMinSnapshot(isAuto) {
+    var now = new Date();
+    var start = new Date(now.getTime() - REP5_INTERVAL_MS);
+    var hm = function (d) { return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }); };
+    var samples = rep5LiveSamples.length ? rep5LiveSamples.slice() : [{
+      debit: liveData.debit || 0,
+      vbat: liveData.vbat || 0,
+      rpm_shaft: liveData.rpmShaft || 0,
+      rpm_gen: liveData.rpmGen || 0,
+      out_peak_w: liveData.daya || 0,
+      in_wh: 0,
+      out_wh: 0,
+      op_s: liveData.opS || 0
+    }];
+    rep5LiveSamples = [];
+    var id = 'live-' + now.getTime();
+    var lbl = 'Laporan 5 Menit · ' + hm(start) + ' – ' + hm(now);
+    var sub = (isAuto ? 'Otomatis tiap 5 menit' : 'Snapshot manual Admin') + ' · ' + (liveData.online ? 'ESP32 LIVE' : 'Data Terakhir');
+    var pkg = summarizeBucket(id, lbl, sub, samples, now.getTime());
+    rep5List.unshift(pkg);
+    rep5NextAt = Date.now() + REP5_INTERVAL_MS;
+    renderFiveMinReports();
+    renderImpactBars();
+    updateExecutiveHeaderLine();
+    pushClockEvent('report', 'Laporan 5 menit baru (' + hm(now) + ')', 'Menunggu', 'is-wait', now.getTime());
+    logEvt('Paket laporan 5 menit dibuat (' + samples.length + ' sampel)', 'o');
+  }
+
+  function formatRep5Text(rep) {
+    return [
+      'LAPORAN SENSOR VORTEX HYDRO (INTERVAL 5 MENIT)',
+      'Paket: ' + rep.label,
+      'Sumber: ' + rep.sublabel + ' (' + rep.samples + ' sampel)',
+      'Rata-rata Debit: ' + rep.avgDebit.toFixed(2) + ' L/s (Puncak ' + rep.peakDebit.toFixed(2) + ' L/s)',
+      'Rata-rata Tegangan Baterai: ' + rep.avgVbat.toFixed(2) + ' V',
+      'Rata-rata RPM Poros: ' + Math.round(rep.avgRpmShaft) + ' RPM',
+      'Rata-rata RPM Generator: ' + Math.round(rep.avgRpmGen) + ' RPM (Puncak ' + Math.round(rep.peakRpmGen) + ' RPM)',
+      'Daya Keluar Rata-rata: ' + rep.avgPowerW.toFixed(2) + ' W',
+      'Status Keputusan: ' + getRep5Status(rep.id).toUpperCase()
+    ].join('\n');
+  }
+
+  function downloadCsvFile(filename, csvContent) {
+    var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 100);
+  }
+
+  function exportRep5Csv(rep) {
+    var header = 'paket,id_log,op_s,debit_Ls,vbat_V,rpm_shaft,rpm_gen,daya_W,in_wh,out_wh';
+    var lines = [header].concat((rep.rows || []).map(function (r) {
+      return [
+        '"' + String(rep.label).replace(/"/g, '""') + '"',
+        r.id || '',
+        r.op_s != null ? r.op_s : '',
+        (Number(r.debit) || 0).toFixed(3),
+        (Number(r.vbat) || 0).toFixed(3),
+        (Number(r.rpm_shaft != null ? r.rpm_shaft : r.rpmShaft) || 0).toFixed(1),
+        (Number(r.rpm_gen != null ? r.rpm_gen : r.rpmGen) || 0).toFixed(1),
+        (Number(r.out_peak_w != null ? r.out_peak_w : (r.daya || 0)) || 0).toFixed(2),
+        (Number(r.in_wh) || 0).toFixed(4),
+        (Number(r.out_wh) || 0).toFixed(4)
+      ].join(',');
+    }));
+    var safeName = 'vortex-laporan-5m-' + String(rep.id).replace(/[^a-zA-Z0-9_-]/g, '') + '.csv';
+    downloadCsvFile(safeName, lines.join('\n'));
+    setRep5Status(rep.id, 'taken');
+    pushClockEvent('report', 'Diambil: ' + rep.label, 'Diambil', 'is-live', Date.now());
+    logEvt('Laporan 5 menit diambil & diunduh (' + safeName + ')', 'o');
+  }
+
+  function renderRep5CardHtml(rep) {
+    var st = getRep5Status(rep.id);
+    var badge = st === 'taken' ? 'Diambil ✓' : (st === 'skipped' ? 'Diabaikan' : rep.samples + ' sampel');
+    var acts = st === 'pending'
+      ? '<button type="button" class="kd-btn-sm" data-r5-preview="' + esc(rep.id) + '">Pratinjau</button>' +
+        '<button type="button" class="kd-btn-sm kd-btn-sm--ghost" data-r5-skip="' + esc(rep.id) + '">Abaikan</button>' +
+        '<button type="button" class="kd-btn-sm kd-btn-sm--pri" data-r5-take="' + esc(rep.id) + '">✓ Ambil</button>'
+      : '<button type="button" class="kd-btn-sm" data-r5-preview="' + esc(rep.id) + '">Pratinjau</button>' +
+        '<button type="button" class="kd-btn-sm kd-btn-sm--ghost" data-r5-restore="' + esc(rep.id) + '">Pulihkan</button>' +
+        '<button type="button" class="kd-btn-sm kd-btn-sm--pri" data-r5-take="' + esc(rep.id) + '">Unduh CSV</button>';
+    return '<article class="kd-rep-card is-' + st + '">' +
+      '<div class="kd-rep-card__top">' +
+        '<span class="kd-rep-card__ic">5m</span>' +
+        '<div class="kd-rep-card__info"><strong>' + esc(rep.label) + '</strong><small>' + esc(rep.sublabel) + '</small></div>' +
+        '<span class="kd-rep-card__age">' + esc(badge) + '</span>' +
+      '</div>' +
+      '<div class="kd-rep-card__foot">' +
+        '<span class="kd-rep-card__meta">Q ' + rep.avgDebit.toFixed(2) + ' L/s · ' + rep.avgVbat.toFixed(2) + ' V · ' + Math.round(rep.avgRpmGen) + ' RPM</span>' +
+        '<div class="kd-rep-card__acts">' + acts + '</div>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderFiveMinReports() {
+    var tot = rep5List.length;
+    var pending = rep5List.filter(function (r) { return getRep5Status(r.id) === 'pending'; });
+    var taken = rep5List.filter(function (r) { return getRep5Status(r.id) === 'taken'; });
+    var skipped = rep5List.filter(function (r) { return getRep5Status(r.id) === 'skipped'; });
+
+    if ($('kdRep5PendingNum')) $('kdRep5PendingNum').textContent = pending.length;
+    if ($('kdRep5OpenPill')) $('kdRep5OpenPill').textContent = pending.length + ' menunggu';
+    if ($('kdRep5StatsMini')) $('kdRep5StatsMini').textContent = taken.length + ' diambil · ' + skipped.length + ' diabaikan';
+    if ($('kdR5Tot')) $('kdR5Tot').textContent = tot;
+    if ($('kdR5Wait')) $('kdR5Wait').textContent = pending.length;
+    if ($('kdR5Take')) $('kdR5Take').textContent = taken.length;
+    if ($('kdR5Skip')) $('kdR5Skip').textContent = skipped.length;
+    var badge = $('dsbRep5Badge');
+    if (badge) {
+      badge.hidden = pending.length === 0;
+      badge.textContent = pending.length > 9 ? '9+' : String(pending.length);
+    }
+
+    var filterList = function (mode) {
+      if (mode === 'all') return rep5List;
+      return rep5List.filter(function (r) { return getRep5Status(r.id) === mode; });
+    };
+
+    var qBox = $('kdRep5Queue');
+    if (qBox) {
+      var qItems = filterList(rep5QuickFilter).slice(0, 6);
+      qBox.innerHTML = qItems.length
+        ? qItems.map(renderRep5CardHtml).join('')
+        : '<div class="kd-feed__empty">Tidak ada paket laporan pada filter ini. Klik <strong>+ Laporan 5m</strong> di atas untuk membuat paket baru kapan saja.</div>';
+    }
+    var fBox = $('kdRep5FullList');
+    if (fBox) {
+      var fItems = filterList(rep5FullFilter);
+      fBox.innerHTML = fItems.length
+        ? fItems.map(renderRep5CardHtml).join('')
+        : '<div class="dc dai__empty">Belum ada paket laporan 5 menit untuk filter ini.</div>';
+    }
+  }
+
+  function openRep5Modal(id) {
+    var rep = rep5List.find(function (r) { return r.id === id; });
+    var ov = $('kdRepModal');
+    if (!rep || !ov) return;
+    rep5ActiveModalId = id;
+    if ($('kdModTitle')) $('kdModTitle').textContent = rep.label;
+    if ($('kdModSub')) $('kdModSub').textContent = rep.sublabel + ' — Pilih apakah laporan ini ingin kamu ambil atau abaikan.';
+    if ($('kdModWindow')) $('kdModWindow').textContent = rep.label;
+    if ($('kdModSamples')) $('kdModSamples').textContent = rep.samples + ' sampel terekam';
+
+    // Mini SVG sparkline of voltage/debit inside modal
+    var sp = $('kdModSpark');
+    if (sp) {
+      var vals = (rep.rows || []).map(function (r) { return Number(r.vbat) || 0; });
+      if (vals.length < 2) vals = [rep.avgVbat, rep.avgVbat];
+      var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+      var pad = (mx - mn || 0.5) * 0.25;
+      mn = Math.max(0, mn - pad); mx += pad;
+      var pts = vals.map(function (v, i) {
+        var x = 16 + (i / (vals.length - 1)) * 428;
+        var y = 14 + (1 - (v - mn) / (mx - mn || 1)) * 82;
+        return x.toFixed(1) + ',' + y.toFixed(1);
+      }).join(' ');
+      sp.innerHTML =
+        '<line x1="16" y1="55" x2="444" y2="55" stroke="var(--line)" stroke-dasharray="3 4"/>' +
+        '<polyline fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="' + pts + '"/>' +
+        '<text x="20" y="24" fill="var(--muted)" font-size="10" font-family="var(--f-mono)">Tren Tegangan Baterai (V) · Maks ' + mx.toFixed(2) + ' V</text>';
+    }
+    if ($('kdModStats')) {
+      $('kdModStats').innerHTML =
+        '<div class="kd-modal__stat"><span>Debit Rata-rata</span><b>' + rep.avgDebit.toFixed(2) + ' L/s</b></div>' +
+        '<div class="kd-modal__stat"><span>Tegangan Bat.</span><b>' + rep.avgVbat.toFixed(2) + ' V</b></div>' +
+        '<div class="kd-modal__stat"><span>RPM Generator</span><b>' + Math.round(rep.avgRpmGen) + ' RPM</b></div>' +
+        '<div class="kd-modal__stat"><span>Daya Keluar</span><b>' + rep.avgPowerW.toFixed(2) + ' W</b></div>';
+    }
+    if ($('kdModChecks')) {
+      $('kdModChecks').innerHTML =
+        '<div class="kd-modal__chk"><span>✓ Sumber data terverifikasi dari ESP32 / Supabase</span><span>' + rep.samples + ' baris</span></div>' +
+        '<div class="kd-modal__chk"><span>✓ Format ekspor siap olah di Excel &amp; MATLAB</span><span>CSV</span></div>' +
+        '<div class="kd-modal__chk"><span>✓ Pilihan fleksibel: bisa diambil sekarang atau diabaikan</span><span>' + getRep5Status(rep.id).toUpperCase() + '</span></div>';
+    }
+    ov.hidden = false;
+  }
+
+  function closeRep5Modal() {
+    var ov = $('kdRepModal');
+    if (ov) ov.hidden = true;
+    rep5ActiveModalId = null;
+  }
+
+  function tickCountdownAndClock() {
+    if (authState.role !== 'admin' || location.hash !== '#dashboard') return;
+    renderRadialClock();
+    var left = Math.max(0, rep5NextAt - Date.now());
+    if (left === 0) {
+      createFiveMinSnapshot(true);
+      left = REP5_INTERVAL_MS;
+    }
+    var m = Math.floor(left / 60000);
+    var s = Math.floor((left % 60000) / 1000);
+    var txt = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    var pct = Math.min(100, Math.round(((REP5_INTERVAL_MS - left) / REP5_INTERVAL_MS) * 100));
+    if ($('kdRep5Countdown')) $('kdRep5Countdown').textContent = 'Siklus baru: ' + txt;
+    if ($('kdRep5TimerBig')) $('kdRep5TimerBig').textContent = 'Berikutnya: ' + txt;
+    if ($('kdRep5ProgFill')) $('kdRep5ProgFill').style.width = pct + '%';
+  }
+
+  // Event wiring for 5-minute report cards, tabs, and modal
+  document.addEventListener('click', function (e) {
+    var prevBtn = e.target.closest && e.target.closest('[data-r5-preview]');
+    if (prevBtn) { openRep5Modal(prevBtn.getAttribute('data-r5-preview')); return; }
+    var takeBtn = e.target.closest && e.target.closest('[data-r5-take]');
+    if (takeBtn) {
+      var rep = rep5List.find(function (r) { return r.id === takeBtn.getAttribute('data-r5-take'); });
+      if (rep) exportRep5Csv(rep);
+      return;
+    }
+    var skipBtn = e.target.closest && e.target.closest('[data-r5-skip]');
+    if (skipBtn) { setRep5Status(skipBtn.getAttribute('data-r5-skip'), 'skipped'); return; }
+    var resBtn = e.target.closest && e.target.closest('[data-r5-restore]');
+    if (resBtn) { setRep5Status(resBtn.getAttribute('data-r5-restore'), 'pending'); return; }
+  });
+
+  if ($('kdRep5QuickTabs')) {
+    $('kdRep5QuickTabs').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-rf]');
+      if (!b) return;
+      rep5QuickFilter = b.getAttribute('data-rf');
+      this.querySelectorAll('button[data-rf]').forEach(function (x) { x.classList.toggle('is-on', x === b); });
+      renderFiveMinReports();
+    });
+  }
+  if ($('kdRep5FullTabs')) {
+    $('kdRep5FullTabs').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-rf]');
+      if (!b) return;
+      rep5FullFilter = b.getAttribute('data-rf');
+      this.querySelectorAll('button[data-rf]').forEach(function (x) { x.classList.toggle('is-on', x === b); });
+      renderFiveMinReports();
+    });
+  }
+  if ($('kdSnapNow')) $('kdSnapNow').addEventListener('click', function () { createFiveMinSnapshot(false); });
+  if ($('kdRep5SnapBtn')) $('kdRep5SnapBtn').addEventListener('click', function () { createFiveMinSnapshot(false); });
+  if ($('kdRep5Reload')) $('kdRep5Reload').addEventListener('click', function () { loadFiveMinReports(); });
+  if ($('kdRep5ResetState')) {
+    $('kdRep5ResetState').addEventListener('click', function () {
+      rep5Decisions = {};
+      saveRep5Decisions();
+      renderFiveMinReports();
+      renderImpactBars();
+    });
+  }
+  if ($('kdRep5ExportAll')) {
+    $('kdRep5ExportAll').addEventListener('click', function () {
+      if (!rep5List.length) return;
+      var header = 'paket,sumber,sampel,avg_debit_Ls,peak_debit_Ls,avg_vbat_V,avg_rpm_shaft,avg_rpm_gen,avg_daya_W,status';
+      var lines = [header].concat(rep5List.map(function (r) {
+        return [
+          '"' + String(r.label).replace(/"/g, '""') + '"',
+          '"' + String(r.sublabel).replace(/"/g, '""') + '"',
+          r.samples,
+          r.avgDebit.toFixed(3),
+          r.peakDebit.toFixed(3),
+          r.avgVbat.toFixed(3),
+          r.avgRpmShaft.toFixed(1),
+          r.avgRpmGen.toFixed(1),
+          r.avgPowerW.toFixed(2),
+          getRep5Status(r.id)
+        ].join(',');
+      }));
+      downloadCsvFile('vortex-semua-laporan-5-menit.csv', lines.join('\n'));
+    });
+  }
+  if ($('kdModClose')) $('kdModClose').addEventListener('click', closeRep5Modal);
+  if ($('kdRepModal')) $('kdRepModal').addEventListener('mousedown', function (e) { if (e.target === this) closeRep5Modal(); });
+  if ($('kdModSkip')) $('kdModSkip').addEventListener('click', function () { if (rep5ActiveModalId) setRep5Status(rep5ActiveModalId, 'skipped'); closeRep5Modal(); });
+  if ($('kdModTake')) $('kdModTake').addEventListener('click', function () {
+    var rep = rep5List.find(function (r) { return r.id === rep5ActiveModalId; });
+    if (rep) exportRep5Csv(rep);
+    closeRep5Modal();
+  });
+  if ($('kdModCopy')) $('kdModCopy').addEventListener('click', function () {
+    var rep = rep5List.find(function (r) { return r.id === rep5ActiveModalId; });
+    if (!rep || !navigator.clipboard) return;
+    var btn = $('kdModCopy');
+    navigator.clipboard.writeText(formatRep5Text(rep)).then(function () {
+      btn.textContent = 'Tersalin ✓';
+      setTimeout(function () { btn.textContent = 'Salin Ringkasan'; }, 1600);
+    });
+  });
+
+  /* ---------- 5c. Live Supabase ESP32 Telemetry Connector (live_telemetry & telemetry_log) ---------- */
   var espLastUpdatedAt = '';
   var espLastTs = null;
   var espHistoryLoaded = false;
@@ -929,6 +1512,7 @@
         espHistoryLoaded = true;
         renderTelemetry(false);
         logEvt('Riwayat ESP32 dimuat (' + rows.length + ' titik dari Supabase)', 'o');
+        pushClockEvent('sensor', 'Sinkron ' + rows.length + ' titik sensor dari Supabase', 'Selesai', '', Date.now());
       })
       .catch(function () {});
   }
@@ -936,7 +1520,7 @@
   function pollEspLive() {
     if (!run || authState.role !== 'admin' || location.hash !== '#dashboard' || espPollInFlight) return;
     espPollInFlight = true;
-    var url = SUPA_URL + '/rest/v1/live_telemetry?id=eq.live&select=debit,vbat,rpm_shaft,rpm_gen,gen_out_w,pln_in_w,bess_soc,ts,updated_at&limit=1';
+    var url = SUPA_URL + '/rest/v1/live_telemetry?id=eq.live&select=debit,vbat,rpm_shaft,rpm_gen,gen_out_w,pln_in_w,bess_soc,e_in_wh,e_out_wh,op_s,ts,updated_at&limit=1';
     fetch(url, { headers: supaRestHeaders(), cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (rows) {
@@ -954,15 +1538,33 @@
         liveData.rpmShaft = Number(row.rpm_shaft) || 0;
         liveData.rpmGen = Number(row.rpm_gen) || 0;
         liveData.daya = Number(row.gen_out_w) || 0;
+        liveData.plnInW = Number(row.pln_in_w) || 0;
+        liveData.bessSoc = Number(row.bess_soc) || 0;
+        liveData.eInWh = Number(row.e_in_wh) || 0;
+        liveData.eOutWh = Number(row.e_out_wh) || 0;
+        liveData.opS = Number(row.op_s) || 0;
         liveData.ts = updatedMs || Date.now();
         liveData.hasData = true;
         liveData.online = isLiveNow;
 
+        if (changed) {
+          rep5LiveSamples.push({
+            debit: liveData.debit,
+            vbat: liveData.vbat,
+            rpm_shaft: liveData.rpmShaft,
+            rpm_gen: liveData.rpmGen,
+            out_peak_w: liveData.daya,
+            op_s: liveData.opS
+          });
+        }
+
         var shouldRecord = changed || hist.debit.length === 0;
         if (isLiveNow && !espWasOnline) {
           logEvt('Sensor ESP32 terhubung LIVE dari Supabase', 'o');
+          pushClockEvent('sensor', 'ESP32 mengirim data sensor secara live', 'Live', 'is-live', Date.now());
         } else if (!isLiveNow && espWasOnline) {
           logEvt('Sinyal live ESP32 terhenti · menampilkan data terakhir', 'w');
+          pushClockEvent('warn', 'Sinyal live ESP32 berhenti · mode standby', 'Standby', 'is-wait', Date.now());
         }
         espWasOnline = isLiveNow;
         espLastUpdatedAt = updatedIso;
@@ -976,12 +1578,16 @@
 
   function startEspPolling() {
     if (timer) { clearInterval(timer); timer = null; }
+    if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
     if (!espHistoryLoaded) {
       loadEspHistory().then(function () { pollEspLive(); });
     } else {
       pollEspLive();
     }
+    loadFiveMinReports();
     timer = setInterval(pollEspLive, 1500);
+    clockTimer = setInterval(tickCountdownAndClock, 1000);
+    tickCountdownAndClock();
   }
 
   /* API bersih untuk menyuntikkan pembacaan sensor asli (Water Flow, INA219, RPM NJK) */
@@ -999,9 +1605,9 @@
       liveData.online = true;
       renderTelemetry(true);
     },
-    refresh: function () { return loadEspHistory().then(pollEspLive); },
+    refresh: function () { return loadEspHistory().then(pollEspLive).then(loadFiveMinReports); },
     clear: function () {
-      liveData = { debit: 0, vbat: 0, rpmShaft: 0, rpmGen: 0, daya: 0, ts: 0, hasData: false, online: false };
+      liveData = { debit: 0, vbat: 0, rpmShaft: 0, rpmGen: 0, daya: 0, plnInW: 0, bessSoc: 0, eInWh: 0, eOutWh: 0, opS: 0, ts: 0, hasData: false, online: false };
       espLastUpdatedAt = '';
       espLastTs = null;
       espHistoryLoaded = false;
@@ -1016,6 +1622,7 @@
     if (!initialized) {
       initialized = true;
       logEvt('Dashboard Admin aktif · Menghubungkan ke Supabase ESP32…', 'o');
+      pushClockEvent('sensor', 'Sesi Dashboard Admin dimulai', 'Aktif', 'is-live', Date.now());
       if ($('dpause')) {
         $('dpause').onclick = function () {
           run = !run; this.textContent = run ? 'Jeda' : 'Lanjut';
@@ -1054,6 +1661,7 @@
     } else {
       B.classList.remove('is-dash');
       if (timer) { clearInterval(timer); timer = null; }
+      if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
     }
   }
 
