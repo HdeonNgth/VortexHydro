@@ -10,7 +10,7 @@ const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
 const MODELS = (Deno.env.get("GEMINI_MODELS") ?? Deno.env.get("GEMINI_MODEL") ?? "gemini-2.5-flash-lite,gemini-2.5-flash,gemini-3.8-flash")
   .split(",").map((m) => m.trim().replace(/^models\//, "")).filter((m) => /^[A-Za-z0-9._-]+$/.test(m));
 const ALLOWED = (Deno.env.get("ALLOWED_ORIGINS") ??
-  "https://hdeonngth.github.io,http://localhost:8000,http://localhost:3000,http://127.0.0.1:8000")
+  "https://vortex-hydro.vercel.app,https://vortex-hydro-hdeonngth.vercel.app,https://hdeonngth.github.io,http://localhost:8000,http://localhost:3000,http://127.0.0.1:8000")
   .split(",").map((s) => s.trim()).filter(Boolean);
 
 const MAX_MESSAGE = 2000;
