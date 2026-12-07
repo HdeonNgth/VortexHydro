@@ -144,7 +144,7 @@
 
         <div class="wrap hero__center" id="hero-copy">
           <h1 class="hero__title">PLT Mikro-Hidro<br><span>Energi Bersih dari Aliran Rendah</span></h1>
-          <p class="hero__lead">Proyek Mekanika Fluida berbasis pembangkit listrik tenaga mikro-hidro untuk aliran rendah. Kami merancang sistem sirkulasi air tertutup yang mengubah energi aliran sederhana menjadi listrik bersih tanpa bendungan besar.</p>
+          <p class="hero__lead">Prototipe pembangkit mikro-hidro sirkulasi tertutup skala laboratorium.</p>
         </div>
 
         <a class="hero__scroll-cue" href="#manifesto" aria-label="Gulir untuk menjelajah">
@@ -1268,7 +1268,7 @@
                 </div>
                 <div class="kd-dots-meta">
                   <span><i style="background:#10B981"></i>Gen <b id="kdGenW">0</b>W</span>
-                  <span><i style="background:#00A8E8"></i>Energi <b id="kdGenWhMini">0</b>Wh</span>
+                  <span><i style="background:#00A8E8"></i>SOC <b id="kdGenSocMini">0</b>%</span>
                 </div>
               </div>
             </button>
@@ -1373,14 +1373,14 @@
             <div class="dc kd-impact-card">
               <div class="kd-card-head">
                 <div>
-                  <h3>Ringkasan Energi &amp; AI</h3>
-                  <p>Akumulasi energi ESP32 &amp; percakapan terbaru.</p>
+                  <h3>Ringkasan Daya &amp; AI</h3>
+                  <p>Keluaran generator ESP32 &amp; percakapan terbaru.</p>
                 </div>
                 <button type="button" class="drecent__all" id="dopenRepBtn">Lap. 24j →</button>
               </div>
               <div class="kd-impact-big">
-                <b id="kdEnergyNet">0.00 Wh</b>
-                <span id="kdEnergySub">Energi terbangkit generator: 0.00 Wh</span>
+                <b id="kdEnergyNet">0.00 W</b>
+                <span id="kdEnergySub">Baterai 0.00 V · SOC 0%</span>
               </div>
               <div class="kd-impact-bars" id="kdImpactBars"></div>
               <div class="kd-mini-recent">
@@ -1454,7 +1454,7 @@
               <div class="dc">
                 <div class="dc__top"><small>Daya Generator Keluar</small><span class="dc__ic">OUT</span></div>
                 <b><span id="kdSensGen">0.00</span><em>W</em></b>
-                <span class="dc__sub">Total <span id="kdSensEout">0.00</span> Wh</span>
+                <span class="dc__sub">Output langsung generator DC</span>
               </div>
             </div>
 
@@ -1867,7 +1867,7 @@
   <script src="js/lib/three.min.js"></script>
   <script src="js/hero-liquid.js?v=11"></script>
   <script src="js/app.js?v=30"></script>
-  <script src="js/dashboard.js?v=12"></script>
+  <script src="js/dashboard.js?v=13"></script>
   <script src="js/i18n.js?v=22"></script>
   <script src="js/ai-assistant.js?v=12" defer></script>
 </body>

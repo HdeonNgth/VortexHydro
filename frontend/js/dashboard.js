@@ -894,14 +894,13 @@
     if ($('kdRpmMini')) $('kdRpmMini').textContent = 'Poros ' + Math.round(D.rpmShaft) + ' · Gen ' + Math.round(D.rpmGen) + ' RPM';
     if ($('kdSocMini')) $('kdSocMini').textContent = 'SOC ' + Math.round(Number(liveData.bessSoc) || 0) + '%';
     var genW = Number(liveData.daya) || 0;
-    var eOut = Number(liveData.eOutWh) || 0;
+    var socPct = Math.round(Number(liveData.bessSoc) || 0);
     if ($('kdPowerVal')) $('kdPowerVal').textContent = genW.toFixed(2);
     if ($('kdGenW')) $('kdGenW').textContent = genW.toFixed(1);
-    if ($('kdGenWhMini')) $('kdGenWhMini').textContent = eOut.toFixed(1);
+    if ($('kdGenSocMini')) $('kdGenSocMini').textContent = socPct;
     if ($('kdSensVbat')) $('kdSensVbat').textContent = (Number(D.vbat) || 0).toFixed(2);
-    if ($('kdSensSoc')) $('kdSensSoc').textContent = Math.round(Number(liveData.bessSoc) || 0);
+    if ($('kdSensSoc')) $('kdSensSoc').textContent = socPct;
     if ($('kdSensGen')) $('kdSensGen').textContent = genW.toFixed(2);
-    if ($('kdSensEout')) $('kdSensEout').textContent = eOut.toFixed(2);
     if ($('kdVitalsBadge')) $('kdVitalsBadge').innerHTML = '<i></i>' + (liveData.online ? 'LIVE' : 'STANDBY');
 
     var st = $('dst');
@@ -969,14 +968,15 @@
     var box = $('kdImpactBars');
     if (!box) return;
     var soc = Math.round(Number(liveData.bessSoc) || 0);
-    var eOut = Number(liveData.eOutWh) || 0;
+    var genW = Number(liveData.daya) || 0;
+    var vbat = Number(D.vbat) || 0;
     var taken = rep5List.filter(function (r) { return getRep5Status(r.id) === 'taken'; }).length;
     var chats = Number(($('dkpiAiCnt') && $('dkpiAiCnt').textContent) || 0);
-    if ($('kdEnergyNet')) $('kdEnergyNet').textContent = eOut.toFixed(2) + ' Wh';
-    if ($('kdEnergySub')) $('kdEnergySub').textContent = 'Energi terbangkit generator: ' + eOut.toFixed(2) + ' Wh';
+    if ($('kdEnergyNet')) $('kdEnergyNet').textContent = genW.toFixed(2) + ' W';
+    if ($('kdEnergySub')) $('kdEnergySub').textContent = 'Baterai ' + vbat.toFixed(2) + ' V · SOC ' + soc + '%';
     var cols = [
       { lbl: 'SOC %', v: soc, max: 100, col: '#00A8E8' },
-      { lbl: 'Gen Wh', v: eOut, max: Math.max(eOut, 100), col: '#10B981' },
+      { lbl: 'Gen W', v: Number(genW.toFixed(1)), max: Math.max(genW, 20), col: '#10B981' },
       { lbl: 'Lap. 5m', v: taken, max: Math.max(taken, 5), col: '#F59E0B' },
       { lbl: 'Chat AI', v: chats, max: Math.max(chats, 10), col: '#111827' }
     ];
