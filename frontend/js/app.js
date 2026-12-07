@@ -1356,6 +1356,217 @@
     });
   })();
 
+  /* ---------- 8b. Official Lecturer Evaluation Sheet (#penilaian-dosen on #dokumentasi) ---------- */
+  (function initLecturerEvaluation() {
+    var form = $('eval-form');
+    if (!form) return;
+
+    var SUPA_URL = 'https://gzzwjmcedymcdazckgbc.supabase.co';
+    var SUPA_KEY = (window.VX_AI_CONFIG && window.VX_AI_CONFIG.publishableKey) || 'sb_publishable_7jdLcpH7rK8GX1uxN8dSxw_9utM-GG9';
+    var rows = $$('.eval-row', form);
+    var nameIn = $('eval-name'), nipIn = $('eval-nip'), dateIn = $('eval-date'), notesIn = $('eval-notes');
+    var totalEl = $('eval-total'), gradeEl = $('eval-grade'), predEl = $('eval-pred'), msgEl = $('eval-msg');
+    var submitBtn = $('eval-submit'), copyBtn = $('eval-copy'), printBtn = $('eval-print'), resetBtn = $('eval-reset');
+    var histList = $('eval-hist-list'), histCnt = $('eval-hist-cnt');
+
+    function todayIso() {
+      var d = new Date();
+      var m = String(d.getMonth() + 1).padStart(2, '0');
+      var day = String(d.getDate()).padStart(2, '0');
+      return d.getFullYear() + '-' + m + '-' + day;
+    }
+    if (dateIn && !dateIn.value) dateIn.value = todayIso();
+
+    function gradeFor(score) {
+      if (score >= 85) return { letter: 'A', pred: 'Sangat Baik' };
+      if (score >= 80) return { letter: 'A-', pred: 'Sangat Baik' };
+      if (score >= 75) return { letter: 'B+', pred: 'Baik Sekali' };
+      if (score >= 70) return { letter: 'B', pred: 'Baik' };
+      if (score >= 65) return { letter: 'B-', pred: 'Cukup Baik' };
+      if (score >= 60) return { letter: 'C+', pred: 'Cukup' };
+      if (score >= 55) return { letter: 'C', pred: 'Cukup' };
+      if (score >= 40) return { letter: 'D', pred: 'Kurang' };
+      return { letter: 'E', pred: 'Sangat Kurang' };
+    }
+
+    function escHtml(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function computeScores() {
+      var scores = {};
+      var total = 0;
+      rows.forEach(function (row) {
+        var key = row.getAttribute('data-eval-key');
+        var wt = Number(row.getAttribute('data-weight')) || 0;
+        var num = row.querySelector('[data-eval-num]');
+        var out = row.querySelector('[data-eval-out]');
+        var val = Math.max(0, Math.min(100, Math.round(Number(num && num.value) || 0)));
+        scores[key] = val;
+        var weighted = (val * wt) / 100;
+        total += weighted;
+        if (out) out.textContent = weighted.toFixed(1);
+      });
+      var g = gradeFor(total);
+      if (totalEl) totalEl.textContent = total.toFixed(1);
+      if (gradeEl) gradeEl.textContent = g.letter;
+      if (predEl) predEl.textContent = g.pred;
+      return { scores: scores, total: Number(total.toFixed(2)), grade: g.letter, pred: g.pred };
+    }
+
+    rows.forEach(function (row) {
+      var rng = row.querySelector('[data-eval-range]');
+      var num = row.querySelector('[data-eval-num]');
+      if (rng && num) {
+        rng.addEventListener('input', function () { num.value = rng.value; computeScores(); });
+        num.addEventListener('input', function () {
+          var v = Math.max(0, Math.min(100, Number(num.value) || 0));
+          rng.value = String(v);
+          computeScores();
+        });
+      }
+    });
+    computeScores();
+
+    function showEvalMsg(text, kind) {
+      if (!msgEl) return;
+      msgEl.textContent = text;
+      msgEl.className = 'eval-msg' + (kind ? ' is-' + kind : '');
+    }
+
+    function loadEvaluations() {
+      if (!histList) return;
+      fetch(SUPA_URL + '/rest/v1/lecturer_evaluations?select=id,lecturer_name,lecturer_nip,eval_date,score_modeling,score_mechanical,score_electrical,score_software,score_documentation,score_teamwork,final_score,grade_letter,notes,created_at&order=created_at.desc&limit=20', {
+        headers: { apikey: SUPA_KEY, Accept: 'application/json' },
+        cache: 'no-store'
+      })
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (items) {
+          if (!Array.isArray(items)) items = [];
+          if (histCnt) histCnt.textContent = items.length + ' penilaian';
+          if (!items.length) {
+            histList.innerHTML = '<p class="eval-hist__empty">Belum ada penilaian dosen yang tersimpan.</p>';
+            return;
+          }
+          histList.innerHTML = items.map(function (it) {
+            var dt = it.eval_date ? String(it.eval_date) : '';
+            var nip = it.lecturer_nip ? ' · NIP/NIDN ' + escHtml(it.lecturer_nip) : '';
+            var noteHtml = it.notes ? '<p class="eval-item__note">' + escHtml(it.notes) + '</p>' : '';
+            return '<article class="eval-item">' +
+              '<div class="eval-item__top">' +
+                '<div class="eval-item__who"><strong>' + escHtml(it.lecturer_name) + '</strong><small>' + escHtml(dt) + nip + '</small></div>' +
+                '<span class="eval-item__score">' + Number(it.final_score || 0).toFixed(1) + ' / 100 · ' + escHtml(it.grade_letter || '-') + '</span>' +
+              '</div>' +
+              '<div class="eval-item__bars">' +
+                '<span>Fluida: ' + it.score_modeling + '</span>' +
+                '<span>Mekanikal: ' + it.score_mechanical + '</span>' +
+                '<span>Elektrikal: ' + it.score_electrical + '</span>' +
+                '<span>Web/3D: ' + it.score_software + '</span>' +
+                '<span>Dok: ' + it.score_documentation + '</span>' +
+                '<span>Tim: ' + it.score_teamwork + '</span>' +
+              '</div>' +
+              noteHtml +
+            '</article>';
+          }).join('');
+        })
+        .catch(function () {});
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var lecturerName = nameIn ? nameIn.value.trim() : '';
+      if (!lecturerName) {
+        showEvalMsg('Mohon isi Nama Dosen Penilai terlebih dahulu.', 'err');
+        if (nameIn) nameIn.focus();
+        return;
+      }
+      var res = computeScores();
+      var payload = {
+        lecturer_name: lecturerName,
+        lecturer_nip: nipIn ? nipIn.value.trim() : '',
+        eval_date: (dateIn && dateIn.value) || todayIso(),
+        score_modeling: res.scores.modeling,
+        score_mechanical: res.scores.mechanical,
+        score_electrical: res.scores.electrical,
+        score_software: res.scores.software,
+        score_documentation: res.scores.documentation,
+        score_teamwork: res.scores.teamwork,
+        final_score: res.total,
+        grade_letter: res.grade,
+        notes: notesIn ? notesIn.value.trim() : ''
+      };
+      if (submitBtn) submitBtn.disabled = true;
+      showEvalMsg('Menyimpan lembar penilaian…', '');
+      fetch(SUPA_URL + '/rest/v1/lecturer_evaluations', {
+        method: 'POST',
+        headers: {
+          apikey: SUPA_KEY,
+          'Content-Type': 'application/json',
+          Prefer: 'return=minimal'
+        },
+        body: JSON.stringify(payload)
+      })
+        .then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          showEvalMsg('Penilaian berhasil disimpan (' + res.total.toFixed(1) + ' · ' + res.grade + '). Terima kasih!', 'ok');
+          loadEvaluations();
+        })
+        .catch(function () {
+          showEvalMsg('Gagal menyimpan ke server. Anda tetap dapat mencetak PDF atau menyalin ringkasan.', 'err');
+        })
+        .finally(function () { if (submitBtn) submitBtn.disabled = false; });
+    });
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        var res = computeScores();
+        var summary = [
+          'LEMBAR PENILAIAN PROYEK PLT MIKRO-HIDRO (MEKANIKA FLUIDA — UM)',
+          'Dosen Penilai : ' + ((nameIn && nameIn.value.trim()) || '-'),
+          'NIP / NIDN    : ' + ((nipIn && nipIn.value.trim()) || '-'),
+          'Tanggal       : ' + ((dateIn && dateIn.value) || todayIso()),
+          '--------------------------------------------------',
+          '1. Konsep & Pemodelan Fluida (20%)      : ' + res.scores.modeling,
+          '2. Fabrikasi Mekanikal & Prototipe (20%): ' + res.scores.mechanical,
+          '3. Kelistrikan, Sensor & Uji Coba (20%) : ' + res.scores.electrical,
+          '4. Website, 3D & Dashboard (15%)        : ' + res.scores.software,
+          '5. Dokumentasi & Presentasi (15%)       : ' + res.scores.documentation,
+          '6. Kolaborasi Tim & Ketuntasan (10%)    : ' + res.scores.teamwork,
+          '--------------------------------------------------',
+          'NILAI AKHIR   : ' + res.total.toFixed(1) + ' / 100 (' + res.grade + ' — ' + res.pred + ')',
+          'Catatan Dosen : ' + ((notesIn && notesIn.value.trim()) || '-')
+        ].join('\n');
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(summary).then(function () {
+            showEvalMsg('Ringkasan penilaian berhasil disalin ke clipboard.', 'ok');
+          });
+        }
+      });
+    }
+
+    if (printBtn) {
+      printBtn.addEventListener('click', function () { window.print(); });
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        rows.forEach(function (row) {
+          var rng = row.querySelector('[data-eval-range]');
+          var num = row.querySelector('[data-eval-num]');
+          if (rng) rng.value = '85';
+          if (num) num.value = '85';
+        });
+        if (notesIn) notesIn.value = '';
+        computeScores();
+        showEvalMsg('Skor dikembalikan ke nilai awal.', '');
+      });
+    }
+
+    loadEvaluations();
+  })();
+
   /* ---------- 9. Tentang Kami Top Photo Slideshow (Auto 5s) ---------- */
   (function initAboutSlider() {
     var slider = $('about-slider'), track = $('about-slider-track');
