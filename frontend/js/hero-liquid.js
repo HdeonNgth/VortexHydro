@@ -678,13 +678,18 @@
     }, { threshold: 0.02 }).observe(hero);
   }
 
-  /* ALWAYS start at 0.0s on desktop; on smartphones start directly at final resting frame (5.0s) */
-  var introTime = isSmartphone ? 5.0 : 0;
+  /* Play the Hero entrance animation cleanly; on smartphones run ONCE (0s -> 4.2s) then stop completely */
+  var introTime = 0;
   var flowTime = 0;
   var lastT = performance.now();
+  var mobAnimDone = false;
+  var rafId = 0;
 
   window.__vxReplayHero = function () {
+    if (isSmartphone && mobAnimDone) return;
     introTime = 0;
+    lastT = performance.now();
+    if (!rafId) rafId = requestAnimationFrame(render);
   };
 
   /* ---------- Frame-Locked Typography Sync (Stays hidden until two spheres collide & calm water shockwave expands!) ---------- */
@@ -717,24 +722,37 @@
   }
   syncHeroText(0, 0);
 
-  /* ---------- Main 60 FPS Render Loop (Single Static Frame on Smartphone) ---------- */
+  /* ---------- Main 60 FPS Render Loop (Plays ONCE on Smartphone then Stops) ---------- */
   function render(now) {
-    if (!isSmartphone) requestAnimationFrame(render);
+    rafId = 0;
     var beranda = document.getElementById('beranda');
     if (!isSmartphone && (!isInView || document.hidden || (beranda && beranda.hidden))) {
       lastT = now;
+      rafId = requestAnimationFrame(render);
       return;
     }
 
     var dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
     lastT = now;
 
-    var ease = 1 - Math.pow(0.005, dt);
-    pointer.x += (pointer.tx - pointer.x) * ease;
-    pointer.y += (pointer.ty - pointer.y) * ease;
+    if (!(isSmartphone && mobAnimDone)) {
+      var ease = 1 - Math.pow(0.005, dt);
+      pointer.x += (pointer.tx - pointer.x) * ease;
+      pointer.y += (pointer.ty - pointer.y) * ease;
 
-    introTime = Math.min(8.0, introTime + dt);
-    flowTime += dt;
+      introTime = Math.min(8.0, introTime + dt);
+      flowTime += dt;
+    }
+
+    /* Schedule next frame: continuously on desktop, or until 4.2s settled frame on smartphone */
+    if (!isSmartphone) {
+      rafId = requestAnimationFrame(render);
+    } else if (introTime < 4.2) {
+      rafId = requestAnimationFrame(render);
+    } else {
+      mobAnimDone = true;
+      introTime = 4.2;
+    }
 
     /* Sync typography directly to the sphere & camera timeline */
     syncHeroText(introTime, scrollProg);
@@ -992,13 +1010,16 @@
   }
 
   if (isSmartphone) {
-    render(performance.now());
-    window.addEventListener('resize', function () { render(performance.now()); });
-    window.addEventListener('vx:palettechange', function () { render(performance.now()); });
+    rafId = requestAnimationFrame(render);
+    var redrawStaticMob = function () {
+      if (mobAnimDone) render(performance.now());
+    };
+    window.addEventListener('resize', redrawStaticMob);
+    window.addEventListener('vx:palettechange', redrawStaticMob);
     if ('MutationObserver' in window) {
-      new MutationObserver(function () { render(performance.now()); }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-pal'] });
+      new MutationObserver(redrawStaticMob).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-pal'] });
     }
   } else {
-    requestAnimationFrame(render);
+    rafId = requestAnimationFrame(render);
   }
 })();

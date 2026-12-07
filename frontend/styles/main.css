@@ -801,15 +801,19 @@ html[data-theme="dark"] .hero__lead { color: rgba(244, 250, 255, 0.74); }
 }
 @media (max-width: 720px) {
   .hero__center {
-    max-width: min(240px, 62vw);
-    padding-inline: 8px;
+    max-width: min(210px, 52vw);
+    padding-inline: 4px;
+    padding-bottom: clamp(138px, 24vh, 215px);
   }
   .hero__title {
-    font-size: clamp(1.5rem, 6.0vw, 2.05rem);
+    font-size: clamp(1.32rem, 5.4vw, 1.85rem);
+    line-height: 1.12;
   }
   .hero__lead {
-    font-size: 0.84rem;
-    line-height: 1.56;
+    max-width: min(172px, 44vw);
+    margin-top: 10px;
+    font-size: 0.74rem;
+    line-height: 1.46;
   }
 }
 
@@ -5352,14 +5356,11 @@ html[data-theme="dark"] .exp-card__pill { background: var(--blue); }
     display: none !important;
   }
 
-  /* 3. Clean lightweight static Hero presentation on smartphones */
+  /* 3. Keep Hero title/lead synced to the one-shot intro animation on smartphones */
   .hero__title,
   .hero__lead,
   .hero__scroll-cue {
-    opacity: 1 !important;
-    transform: none !important;
     filter: none !important;
-    will-change: auto !important;
   }
 
   /* 4. Crisp solid-translucent navbar without heavy blur on mobile */
