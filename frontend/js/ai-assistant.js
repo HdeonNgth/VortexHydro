@@ -106,86 +106,131 @@ window.VX_AI_CONFIG = {
     return out.join('');
   }
 
-  /* Minimalist Stylized HYDRA Mini Avatar (for FAB, Header & Assistant Bubbles) */
+  /* Glossy Hydro-Swirl Orb Avatar for HYDRA (FAB, Header & Assistant Bubbles) */
   var HYDRA_MINI =
     '<svg viewBox="0 0 36 36" aria-hidden="true" focusable="false" fill="none">' +
-      '<path d="M8 14L6 6.5C6 5.4 7.2 4.8 8 5.5L13.5 9.8C15 9.3 16.5 9 18 9C19.5 9 21 9.3 22.5 9.8L28 5.5C28.8 4.8 30 5.4 30 6.5L28 14C29.3 16 30 18.4 30 21C30 27.2 24.8 31 18 31C11.2 31 6 27.2 6 21C6 18.4 6.7 16 8 14Z" fill="currentColor"/>' +
-      '<ellipse cx="18" cy="22.8" rx="9.5" ry="6.4" fill="#FFFFFF" fill-opacity="0.92"/>' +
-      '<circle cx="14.2" cy="21.4" r="1.55" fill="#0B1F3A"/>' +
-      '<circle cx="21.8" cy="21.4" r="1.55" fill="#0B1F3A"/>' +
-      '<circle cx="14.7" cy="20.9" r="0.5" fill="#FFFFFF"/>' +
-      '<circle cx="22.3" cy="20.9" r="0.5" fill="#FFFFFF"/>' +
-      '<path d="M16.2 24.1C16.8 25 19.2 25 19.8 24.1" stroke="#0B1F3A" stroke-width="1.35" stroke-linecap="round"/>' +
-      '<ellipse cx="11.6" cy="23.2" rx="1.6" ry="0.95" fill="#FF8FAB" fill-opacity="0.72"/>' +
-      '<ellipse cx="24.4" cy="23.2" rx="1.6" ry="0.95" fill="#FF8FAB" fill-opacity="0.72"/>' +
+      '<defs>' +
+        '<radialGradient id="hydraOrb" cx="35%" cy="28%" r="72%">' +
+          '<stop offset="0%" stop-color="#7DD3FC"/>' +
+          '<stop offset="48%" stop-color="#0EA5E9"/>' +
+          '<stop offset="100%" stop-color="#13387A"/>' +
+        '</radialGradient>' +
+      '</defs>' +
+      '<circle cx="18" cy="18" r="16" fill="url(#hydraOrb)" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.2"/>' +
+      '<path d="M18 6.5C11.8 6.5 7 11.2 7 17.2C7 20.8 9.1 24 12.2 25.4C10.4 23 10.2 19.6 11.8 16.9C13.4 14.1 16.5 12.6 19.8 12.8C19.3 9.7 18.8 7.5 18 6.5Z" fill="#E0F7FF"/>' +
+      '<path d="M28.8 18.4C28.8 12.4 24.4 7.7 18.7 7.2C21.2 9.4 22.3 12.8 21.4 16.1C20.5 19.4 17.8 21.7 14.4 22.4C16.8 26.2 21.6 28.4 26 25.8C27.8 24.1 28.8 21.4 28.8 18.4Z" fill="#38BDF8" fill-opacity="0.9"/>' +
+      '<path d="M10.2 23.2C12.8 27.6 18.6 29.2 23.4 26.8C19.6 27.1 15.8 25.5 14 22.2C12.5 22.7 11.3 23 10.2 23.2Z" fill="#FFFFFF" fill-opacity="0.88"/>' +
+      '<circle cx="18" cy="18" r="3.1" fill="#FFFFFF"/>' +
+      '<circle cx="18" cy="18" r="1.4" fill="#0B5ED7"/>' +
     '</svg>';
 
-  /* Interactive Lounging Pet Mascot — Stylized Flat-Cute HYDRA Resting on Chat Panel Roof */
+  /* Interactive 3-Headed Water-Dragon Mascot ("HYDRA") Perched on Chat Panel Roof */
   var HYDRA_PET =
-    '<svg class="vxpet__svg" viewBox="0 0 132 62" fill="none" aria-hidden="true">' +
+    '<svg class="vxpet__svg" viewBox="0 0 156 72" fill="none" aria-hidden="true">' +
       '<defs>' +
-        '<linearGradient id="vxPetBody" x1="20" y1="10" x2="112" y2="54" gradientUnits="userSpaceOnUse">' +
-          '<stop offset="0%" stop-color="var(--cyan)"/>' +
-          '<stop offset="100%" stop-color="var(--blue)"/>' +
+        '<linearGradient id="hydraBody" x1="36" y1="14" x2="120" y2="66" gradientUnits="userSpaceOnUse">' +
+          '<stop offset="0%" stop-color="#2563C7"/>' +
+          '<stop offset="100%" stop-color="#132E66"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="hydraCrest" x1="34" y1="8" x2="122" y2="48" gradientUnits="userSpaceOnUse">' +
+          '<stop offset="0%" stop-color="#F4FBFF"/>' +
+          '<stop offset="65%" stop-color="#BAE6FD"/>' +
+          '<stop offset="100%" stop-color="#38BDF8"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="hydraBelly" x1="78" y1="30" x2="78" y2="66" gradientUnits="userSpaceOnUse">' +
+          '<stop offset="0%" stop-color="#F2FAFF"/>' +
+          '<stop offset="100%" stop-color="#BAE6FD"/>' +
         '</linearGradient>' +
       '</defs>' +
-      /* Cute swishing tail on the left */
-      '<path class="vxpet__tail" d="M26 44C14 45 8 36 13 28C15.5 24 21 25 22 30C23 34 20 38 26 39" fill="url(#vxPetBody)"/>' +
-      /* Cozy lounging rounded body */
+      /* Water splash wisps (pop brightly when Excited / Happy) */
+      '<g class="hydra__splash">' +
+        '<path d="M18 62C12 58 10 51 15 47C15 52 18 55 24 57" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<path d="M138 61C144 57 146 49 141 44C140 50 137 54 132 56" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<circle cx="22" cy="36" r="2.2" fill="#38BDF8"/>' +
+        '<circle cx="134" cy="34" r="2.4" fill="#38BDF8"/>' +
+        '<path d="M31 20L35 28M26 24L32 29" stroke="#1D63B8" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<path d="M124 19L120 27M129 23L123 28" stroke="#1D63B8" stroke-width="2.2" stroke-linecap="round"/>' +
+      '</g>' +
+      /* Swishing water-dragon tail on the right */
+      '<path class="vxpet__tail" d="M112 59C124 61 135 55 139 46C136 53 128 57 120 55C128 51 131 45 129 40C126 47 119 52 110 53Z" fill="url(#hydraBody)" stroke="#0D224D" stroke-width="1.6" stroke-linejoin="round"/>' +
       '<g class="vxpet__body">' +
-        '<path d="M24 44C24 29 37 20 56 20H78C96 20 109 29 109 44C109 50.5 103 53 95 53H37C29 53 24 50.5 24 44Z" fill="url(#vxPetBody)"/>' +
-        /* Cute rounded water-cat ears */
-        '<path class="vxpet__ear vxpet__ear--l" d="M68 23L65 11.5C64.6 9.8 66.5 8.6 68 9.6L78 16.8Z" fill="url(#vxPetBody)"/>' +
-        '<path class="vxpet__ear vxpet__ear--r" d="M98 24L103 13C103.8 11.4 102 9.8 100.4 10.7L90 17.2Z" fill="url(#vxPetBody)"/>' +
-        '<path d="M69 20.2L67.3 13.8L74.2 18.2Z" fill="#FFFFFF" fill-opacity="0.45"/>' +
-        '<path d="M96.8 20.6L99.8 14.5L92.6 18.6Z" fill="#FFFFFF" fill-opacity="0.45"/>' +
-        /* Soft glossy droplet highlight on back */
-        '<ellipse cx="47" cy="30" rx="11" ry="4.5" transform="rotate(-10 47 30)" fill="#FFFFFF" fill-opacity="0.28"/>' +
-        /* Soft cream face patch */
-        '<ellipse cx="83" cy="36" rx="20" ry="13.5" fill="#FFFFFF" fill-opacity="0.95"/>' +
-        /* Cheeks */
-        '<ellipse class="vxpet__cheek" cx="69" cy="39.5" rx="3.4" ry="2" fill="#FF8FAB"/>' +
-        '<ellipse class="vxpet__cheek" cx="97" cy="39.5" rx="3.4" ry="2" fill="#FF8FAB"/>' +
-        /* FACE: SLEEP (peaceful closed eyes) */
-        '<g class="vxpet__face vxpet__face--sleep">' +
-          '<path d="M72 36.2C73.5 38.2 76.5 38.2 78 36.2" stroke="#13294B" stroke-width="1.9" stroke-linecap="round"/>' +
-          '<path d="M88 36.2C89.5 38.2 92.5 38.2 94 36.2" stroke="#13294B" stroke-width="1.9" stroke-linecap="round"/>' +
-          '<path d="M81 40.5C82 41.7 84 41.7 85 40.5" stroke="#13294B" stroke-width="1.6" stroke-linecap="round"/>' +
+        /* Rounded compact water-dragon torso resting on roof */
+        '<path d="M40 60C40 46 56 39 78 39C100 39 116 46 116 60C116 64 111 66 104 66H52C45 66 40 64 40 60Z" fill="url(#hydraBody)" stroke="#0D224D" stroke-width="1.7"/>' +
+        '<ellipse cx="78" cy="56" rx="16" ry="9" fill="url(#hydraBelly)"/>' +
+
+        /* LEFT DRAGON HEAD */
+        '<g class="hydra__h hydra__h--l">' +
+          '<path d="M45 55C40 46 39 36 45 31C50 27 59 29 63 36C65 41 64 49 60 56Z" fill="url(#hydraBody)" stroke="#0D224D" stroke-width="1.6" stroke-linejoin="round"/>' +
+          '<path d="M45 31L36 24L44 26L41 18L50 25L53 17L57 27C53 27 48 28 45 31Z" fill="url(#hydraCrest)" stroke="#0D224D" stroke-width="1.4" stroke-linejoin="round"/>' +
+          '<path d="M39 39C39 33 45 29 52 30C58 31 61 36 60 41C58 46 51 48 44 47C40 46 39 43 39 39Z" fill="#F4FBFF" stroke="#0D224D" stroke-width="1.6"/>' +
+          /* Left head expressions */
+          '<g class="vxpet__face vxpet__face--sleep"><path d="M43 39C45 41 48 41 50 39" stroke="#0D224D" stroke-width="1.7" stroke-linecap="round"/></g>' +
+          '<g class="vxpet__face vxpet__face--awake"><ellipse cx="46.5" cy="38.2" rx="2.6" ry="2.9" fill="#0D224D"/><circle cx="46.5" cy="38.2" r="1.7" fill="#38BDF8"/><circle cx="47.2" cy="37.3" r="0.7" fill="#FFFFFF"/><path d="M42.5 43.2C44 44.3 46.2 44.3 47.6 43.2" stroke="#0D224D" stroke-width="1.3" stroke-linecap="round"/></g>' +
+          '<g class="vxpet__face vxpet__face--happy"><path d="M43.5 39C45 36.8 48 36.8 49.5 39" stroke="#0D224D" stroke-width="1.8" stroke-linecap="round"/><path d="M42.5 42.5C44.5 44.6 47.5 44.6 49 42.5" stroke="#0D224D" stroke-width="1.4" stroke-linecap="round"/></g>' +
+          '<g class="vxpet__face vxpet__face--peek"><ellipse cx="46.5" cy="39.5" rx="2.5" ry="2.7" fill="#0D224D"/><circle cx="46.5" cy="39.5" r="1.6" fill="#38BDF8"/><circle cx="47.1" cy="38.8" r="0.65" fill="#FFFFFF"/></g>' +
+          '<g class="vxpet__face vxpet__face--think"><ellipse cx="47.2" cy="37.6" rx="2.4" ry="2.6" fill="#0D224D"/><circle cx="47.2" cy="37.6" r="1.5" fill="#38BDF8"/><path d="M43.5 43H47" stroke="#0D224D" stroke-width="1.3" stroke-linecap="round"/></g>' +
         '</g>' +
-        /* FACE: AWAKE (bright cute eyes) */
-        '<g class="vxpet__face vxpet__face--awake">' +
-          '<circle cx="75" cy="35.5" r="2.7" fill="#13294B"/>' +
-          '<circle cx="91" cy="35.5" r="2.7" fill="#13294B"/>' +
-          '<circle cx="75.9" cy="34.5" r="0.95" fill="#FFFFFF"/>' +
-          '<circle cx="91.9" cy="34.5" r="0.95" fill="#FFFFFF"/>' +
-          '<path d="M80.5 39.8C81.8 41.6 84.2 41.6 85.5 39.8" stroke="#13294B" stroke-width="1.7" stroke-linecap="round"/>' +
+
+        /* RIGHT DRAGON HEAD */
+        '<g class="hydra__h hydra__h--r">' +
+          '<path d="M111 55C116 46 117 36 111 31C106 27 97 29 93 36C91 41 92 49 96 56Z" fill="url(#hydraBody)" stroke="#0D224D" stroke-width="1.6" stroke-linejoin="round"/>' +
+          '<path d="M111 31L120 24L112 26L115 18L106 25L103 17L99 27C103 27 108 28 111 31Z" fill="url(#hydraCrest)" stroke="#0D224D" stroke-width="1.4" stroke-linejoin="round"/>' +
+          '<path d="M117 39C117 33 111 29 104 30C98 31 95 36 96 41C98 46 105 48 112 47C116 46 117 43 117 39Z" fill="#F4FBFF" stroke="#0D224D" stroke-width="1.6"/>' +
+          /* Right head expressions */
+          '<g class="vxpet__face vxpet__face--sleep"><path d="M106 39C108 41 111 41 113 39" stroke="#0D224D" stroke-width="1.7" stroke-linecap="round"/></g>' +
+          '<g class="vxpet__face vxpet__face--awake"><ellipse cx="109.5" cy="38.2" rx="2.6" ry="2.9" fill="#0D224D"/><circle cx="109.5" cy="38.2" r="1.7" fill="#38BDF8"/><circle cx="110.2" cy="37.3" r="0.7" fill="#FFFFFF"/><path d="M108.4 43.2C109.8 44.3 112 44.3 113.5 43.2" stroke="#0D224D" stroke-width="1.3" stroke-linecap="round"/></g>' +
+          '<g class="vxpet__face vxpet__face--happy"><path d="M106.5 39C108 36.8 111 36.8 112.5 39" stroke="#0D224D" stroke-width="1.8" stroke-linecap="round"/><path d="M107 42.5C108.5 44.6 111.5 44.6 113.5 42.5" stroke="#0D224D" stroke-width="1.4" stroke-linecap="round"/></g>' +
+          '<g class="vxpet__face vxpet__face--peek"><ellipse cx="109.5" cy="39.5" rx="2.5" ry="2.7" fill="#0D224D"/><circle cx="109.5" cy="39.5" r="1.6" fill="#38BDF8"/><circle cx="110.1" cy="38.8" r="0.65" fill="#FFFFFF"/></g>' +
+          '<g class="vxpet__face vxpet__face--think"><ellipse cx="108.8" cy="37.6" rx="2.4" ry="2.6" fill="#0D224D"/><circle cx="108.8" cy="37.6" r="1.5" fill="#38BDF8"/><path d="M109 43H112.5" stroke="#0D224D" stroke-width="1.3" stroke-linecap="round"/></g>' +
         '</g>' +
-        /* FACE: HAPPY (squinty blissful ^ ^ eyes) */
-        '<g class="vxpet__face vxpet__face--happy">' +
-          '<path d="M72 36.5C73.5 33.8 76.5 33.8 78 36.5" stroke="#13294B" stroke-width="2" stroke-linecap="round"/>' +
-          '<path d="M88 36.5C89.5 33.8 92.5 33.8 94 36.5" stroke="#13294B" stroke-width="2" stroke-linecap="round"/>' +
-          '<path d="M79.8 39.4C81.4 42.2 84.6 42.2 86.2 39.4" stroke="#13294B" stroke-width="1.8" stroke-linecap="round"/>' +
-        '</g>' +
-        /* FACE: PEEK (curious eyes looking down at user typing) */
-        '<g class="vxpet__face vxpet__face--peek">' +
-          '<circle cx="75" cy="37.2" r="2.6" fill="#13294B"/>' +
-          '<circle cx="91" cy="37.2" r="2.6" fill="#13294B"/>' +
-          '<circle cx="75.8" cy="36.4" r="0.85" fill="#FFFFFF"/>' +
-          '<circle cx="91.8" cy="36.4" r="0.85" fill="#FFFFFF"/>' +
-          '<circle cx="83" cy="41.4" r="1.4" fill="#13294B"/>' +
-        '</g>' +
-        /* FACE: THINK (thoughtful eyes looking up-right) */
-        '<g class="vxpet__face vxpet__face--think">' +
-          '<circle cx="76.2" cy="34.2" r="2.4" fill="#13294B"/>' +
-          '<circle cx="92.2" cy="34.2" r="2.4" fill="#13294B"/>' +
-          '<circle cx="77" cy="33.4" r="0.8" fill="#FFFFFF"/>' +
-          '<circle cx="93" cy="33.4" r="0.8" fill="#FFFFFF"/>' +
-          '<path d="M81 40.6H85" stroke="#13294B" stroke-width="1.7" stroke-linecap="round"/>' +
+
+        /* CENTER MAIN DRAGON HEAD (Rises proudly when Happy / Excited) */
+        '<g class="hydra__h hydra__h--c">' +
+          /* Neck */
+          '<path d="M68 50C67 38 69 27 78 27C87 27 89 38 88 50Z" fill="url(#hydraBody)" stroke="#0D224D" stroke-width="1.6"/>' +
+          '<path d="M73 48C73 40 75 34 78 34C81 34 83 40 83 48Z" fill="url(#hydraBelly)"/>' +
+          /* Spiky ice-white dragon crest */
+          '<path d="M65 24L59 11L70 17L74 6L80 16L88 8L88 18L97 12L91 25Z" fill="url(#hydraCrest)" stroke="#0D224D" stroke-width="1.5" stroke-linejoin="round"/>' +
+          /* Main dragon head oval */
+          '<path d="M62 30C62 21 69 16 78 16C87 16 94 21 94 30C94 37.5 87 42 78 42C69 42 62 37.5 62 30Z" fill="#F6FCFF" stroke="#0D224D" stroke-width="1.7"/>' +
+          /* Forehead hydro-blue marking */
+          '<path d="M72 17.2C75 21 81 21 84 17.2C81.5 16.3 74.5 16.3 72 17.2Z" fill="#2563C7"/>' +
+          /* Cheeks */
+          '<ellipse class="vxpet__cheek" cx="66.5" cy="34.2" rx="2.8" ry="1.6" fill="#7DD3FC"/>' +
+          '<ellipse class="vxpet__cheek" cx="89.5" cy="34.2" rx="2.8" ry="1.6" fill="#7DD3FC"/>' +
+          /* Center head expressions */
+          '<g class="vxpet__face vxpet__face--sleep">' +
+            '<path d="M68.5 30.2C70 32.3 73 32.3 74.5 30.2" stroke="#0D224D" stroke-width="1.9" stroke-linecap="round"/>' +
+            '<path d="M81.5 30.2C83 32.3 86 32.3 87.5 30.2" stroke="#0D224D" stroke-width="1.9" stroke-linecap="round"/>' +
+            '<path d="M76 35.4C77.2 36.6 78.8 36.6 80 35.4" stroke="#0D224D" stroke-width="1.5" stroke-linecap="round"/>' +
+          '</g>' +
+          '<g class="vxpet__face vxpet__face--awake">' +
+            '<ellipse cx="71.2" cy="29.6" rx="3.1" ry="3.4" fill="#0D224D"/><circle cx="71.2" cy="29.6" r="2.1" fill="#22D3EE"/><circle cx="72.1" cy="28.5" r="0.9" fill="#FFFFFF"/>' +
+            '<ellipse cx="84.8" cy="29.6" rx="3.1" ry="3.4" fill="#0D224D"/><circle cx="84.8" cy="29.6" r="2.1" fill="#22D3EE"/><circle cx="85.7" cy="28.5" r="0.9" fill="#FFFFFF"/>' +
+            '<path d="M75.2 35C76.8 36.9 79.2 36.9 80.8 35" stroke="#0D224D" stroke-width="1.6" stroke-linecap="round"/>' +
+          '</g>' +
+          '<g class="vxpet__face vxpet__face--happy">' +
+            '<path d="M68.5 30C70 27.2 73 27.2 74.5 30" stroke="#0D224D" stroke-width="2" stroke-linecap="round"/>' +
+            '<path d="M81.5 30C83 27.2 86 27.2 87.5 30" stroke="#0D224D" stroke-width="2" stroke-linecap="round"/>' +
+            '<path d="M74.2 33.8C75.5 38.4 80.5 38.4 81.8 33.8Z" fill="#0D224D"/>' +
+            '<path d="M75.6 36.2C77 37.5 79 37.5 80.4 36.2" stroke="#38BDF8" stroke-width="1.3" stroke-linecap="round"/>' +
+          '</g>' +
+          '<g class="vxpet__face vxpet__face--peek">' +
+            '<ellipse cx="71.2" cy="31.2" rx="3" ry="3.2" fill="#0D224D"/><circle cx="71.2" cy="31.2" r="2" fill="#22D3EE"/><circle cx="72" cy="30.2" r="0.85" fill="#FFFFFF"/>' +
+            '<ellipse cx="84.8" cy="31.2" rx="3" ry="3.2" fill="#0D224D"/><circle cx="84.8" cy="31.2" r="2" fill="#22D3EE"/><circle cx="85.6" cy="30.2" r="0.85" fill="#FFFFFF"/>' +
+            '<circle cx="78" cy="36.2" r="1.4" fill="#0D224D"/>' +
+          '</g>' +
+          '<g class="vxpet__face vxpet__face--think">' +
+            '<ellipse cx="72.4" cy="28.6" rx="2.9" ry="3.1" fill="#0D224D"/><circle cx="72.4" cy="28.6" r="1.9" fill="#22D3EE"/><circle cx="73.2" cy="27.7" r="0.8" fill="#FFFFFF"/>' +
+            '<ellipse cx="85.8" cy="28.6" rx="2.9" ry="3.1" fill="#0D224D"/><circle cx="85.8" cy="28.6" r="1.9" fill="#22D3EE"/><circle cx="86.6" cy="27.7" r="0.8" fill="#FFFFFF"/>' +
+            '<path d="M75.8 35.4H80.2" stroke="#0D224D" stroke-width="1.6" stroke-linecap="round"/>' +
+          '</g>' +
         '</g>' +
       '</g>' +
-      /* Cute stubby paws resting gently over the top edge of the chat panel */
-      '<ellipse class="vxpet__paw vxpet__paw--l" cx="69" cy="52.5" rx="7" ry="4.5" fill="#FFFFFF" stroke="var(--blue)" stroke-width="1.5"/>' +
-      '<ellipse class="vxpet__paw vxpet__paw--r" cx="95" cy="52.5" rx="7" ry="4.5" fill="#FFFFFF" stroke="var(--blue)" stroke-width="1.5"/>' +
+      /* Cute white dragon paws gripping the top border of the chat card */
+      '<ellipse class="vxpet__paw vxpet__paw--l" cx="59" cy="65.5" rx="7.5" ry="4.4" fill="#F4FBFF" stroke="#0D224D" stroke-width="1.5"/>' +
+      '<ellipse class="vxpet__paw vxpet__paw--r" cx="97" cy="65.5" rx="7.5" ry="4.4" fill="#F4FBFF" stroke="#0D224D" stroke-width="1.5"/>' +
+      '<path d="M56.5 64.5V67.5M60 64.5V67.5M94.5 64.5V67.5M98 64.5V67.5" stroke="#0D224D" stroke-width="1.1" stroke-linecap="round"/>' +
     '</svg>';
 
   var LOCK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';

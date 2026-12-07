@@ -569,12 +569,12 @@
 
     /* 6 langkah sirkulasi air: urutan sama dengan rail */
     var STEPS = [
-      { title: 'Air Masuk', desc: 'Air dari bak penenang atas mengalir masuk ke saluran miring menuju kincir.', chips: ['Saluran miring', 'Debit terukur'] },
-      { title: 'Turbin', desc: 'Air memutar turbin secara efisien.', chips: ['Kincir 6 sudu', 'Ø 330 mm'] },
-      { title: 'Generator', desc: 'Putaran dinaikkan 1:4 lewat pulley, lalu diubah menjadi listrik DC.', chips: ['Pulley 1:4', 'Generator DC XD 3240'] },
-      { title: 'Air Jatuh ke Ember', desc: 'Selesai memutar turbin, air jatuh ke ember penampung di bagian bawah.', chips: ['Penampung bawah'] },
-      { title: 'Pompa Bawah', desc: 'Pompa menyedot air dari penampung lalu mendorongnya naik kembali.', chips: ['Pompa 100 W', 'Sirkulasi kontinu'] },
-      { title: 'Pipa Kembali ke Awal', desc: 'Air kembali ke bak penenang atas, lalu siklus berulang tanpa henti.', chips: ['Pipa Ø 45 mm', 'Sirkulasi tertutup'] }
+      { title: 'Air Masuk', desc: 'Air dari bak penenang atas mengalir stabil masuk ke saluran akrilik miring menuju turbin kincir.', chips: ['Saluran Akrilik', 'Debit Terukur'] },
+      { title: 'Turbin', desc: 'Aliran air mendorong sudu turbin kincir air cetak 3D hingga berputar lancar pada poros stainless steel.', chips: ['Turbin Kincir Air', 'Poros Stainless'] },
+      { title: 'Generator', desc: 'Putaran poros ditingkatkan melalui transmisi pulley & V-belt lalu diubah menjadi listrik DC oleh Generator DC XD-3240.', chips: ['Pulley & V-Belt', 'Generator DC XD-3240'] },
+      { title: 'Air Jatuh ke Ember', desc: 'Setelah memutar turbin, air mengalir turun menuju tangki penampung di bagian bawah rangkaian.', chips: ['Penampung Bawah'] },
+      { title: 'Pompa Bawah', desc: 'Pompa Air Shimizu PS-135 E menyedot air dari tangki penampung lalu mendorongnya naik kembali.', chips: ['Shimizu PS-135 E', 'Sirkulasi Kontinu'] },
+      { title: 'Pipa Kembali ke Awal', desc: 'Air dialirkan kembali melalui pipa PVC ber-flow meter menuju bak atas sehingga siklus berulang tanpa henti.', chips: ['Pipa PVC & Flow Meter', 'Sirkulasi Tertutup'] }
     ];
     /* Tautan "Lihat Cara Kerja" di Beranda (data-go-hotspot) -> langkah yang sesuai */
     var HOTSPOT_STEP = { 2: 4, 3: 5, 6: 1, 8: 2 };
@@ -798,7 +798,7 @@
       {
         id: 'modeling', badge: 'Divisi Modeling', division: 'Modeling',
         leader: 'Kristoforus Rizkiano Tembang Langit', leaderRole: 'Ketua Divisi · Modeling',
-        desc: 'Memimpin pemodelan geometri 3D saluran dan simulasi CFD perilaku aliran air untuk mengevaluasi rancangan turbin pusaran.',
+        desc: 'Memimpin pemodelan geometri 3D saluran dan simulasi CFD perilaku aliran air untuk mengevaluasi rancangan turbin kincir air PLT Mikro-Hidro.',
         members: [
           { name: 'Muhammad Firdhie Andalas', role: 'Anggota Modeling' },
           { name: 'M. Rangga Satria Noorfando', role: 'Anggota Modeling' },
@@ -830,7 +830,7 @@
       {
         id: 'electrical', badge: 'Divisi Electrical', division: 'Electrical',
         leader: 'Muhammad Nur Faizin', leaderRole: 'Ketua Divisi · Electrical',
-        desc: 'Memimpin perancangan sistem pembangkitan Generator DC XD 3240, pengkondisian daya baterai 12 V, sensor, dan beban 2× LED 5 W.',
+        desc: 'Memimpin perancangan sistem pembangkitan Generator DC XD-3240, pengelolaan baterai dan sensor ESP32, serta beban Lampu LED Philips MyCare.',
         members: [
           { name: 'Muhammad Farrel Caesar', role: 'Anggota Electrical' },
           { name: 'Mokhamad Rayhan Faturahman', role: 'Anggota Electrical' },
@@ -843,7 +843,7 @@
       {
         id: 'mekanikal', badge: 'Divisi Mekanikal', division: 'Mekanikal',
         leader: 'M. Salman Alfarizi Ramadani', leaderRole: 'Ketua Divisi · Mekanikal',
-        desc: 'Memimpin fabrikasi rangka utama 2 × 0,8 m, perakitan kincir 6 sudu Ø 330 mm, poros stainless Ø 30 mm, dan transmisi pulley 1:4.',
+        desc: 'Memimpin fabrikasi rangka dudukan, perakitan saluran akrilik dan turbin kincir air cetak 3D, poros stainless steel, serta transmisi pulley dan V-belt.',
         members: [
           { name: 'Mukhamad Nur Alfan', role: 'Anggota Mekanikal' },
           { name: "Mohammad Miftah Yusron Hana'i", role: 'Anggota Mekanikal' },
@@ -856,7 +856,7 @@
       {
         id: 'perlengkapan', badge: 'Divisi Perlengkapan', division: 'Perlengkapan',
         leader: 'Handhika Hidayatullah', leaderRole: 'Ketua Divisi · Perlengkapan',
-        desc: 'Mengelola pengadaan komponen teknis, kesiapan pompa dan perpipaan Ø 45 mm, serta logistik pengujian laboratorium.',
+        desc: 'Mengelola pengadaan komponen teknis, kesiapan Pompa Air Shimizu PS-135 E dan pipa sirkulasi PVC, serta logistik pengujian laboratorium.',
         members: [
           { name: 'Loudy Firza Aulia', role: 'Anggota Perlengkapan' },
           { name: 'Keihan Daafa Parsya', role: 'Anggota Perlengkapan' },
@@ -1420,38 +1420,38 @@
         title: 'Saluran Akrilik Miring',
         img: 'media/images/components/cad-prototype.png',
         desc: 'Saluran terbuka berbahan akrilik bening dengan bak penenang hulu, bidang luncur miring, dan ruang keluar hilir.',
-        func: 'Menampung air di bagian atas lalu mengarahkan dan mempercepat luncuran air menuju sudu kincir sebelum jatuh ke ember penampung.',
+        func: 'Menampung air di bagian atas lalu mengarahkan dan mempercepat luncuran air menuju sudu turbin sebelum jatuh ke tangki penampung.',
         extra: [
-          '<strong>Ukuran Saluran:</strong> Panjang total 1700 mm · Lebar 400 mm',
-          '<strong>Tinggi Dinding:</strong> 250 mm dengan sekat penenang di hulu'
+          '<strong>Material:</strong> Lembaran akrilik transparan agar visualisasi aliran terlihat jelas',
+          '<strong>Bagian Hulu:</strong> Dilengkapi sekat penenang untuk meredam turbulensi awal'
         ],
         anchor: [-3.2, 3.55, 0.9],
         view: { theta: 0.48, phi: 1.04, radius: 18.0, target: [-1.2, 2.2, 0.0] }
       },
       wheel: {
-        short: 'Kincir Air 6 Sudu',
+        short: 'Turbin Kincir Air',
         tag: 'KOMPONEN 02 · TURBIN UTAMA',
-        title: 'Kincir Air 6 Sudu Melengkung',
+        title: 'Turbin Kincir Air & Poros Stainless',
         img: 'media/images/components/comp-wheel.jpg?v=3',
-        desc: 'Rotor turbin berwarna biru dengan 6 bilah sudu melengkung yang terpasang rapi di dalam saluran miring.',
+        desc: 'Turbin kincir air cetak 3D berwarna biru-hitam dengan sudu melengkung yang terpasang presisi di dalam saluran akrilik.',
         func: 'Menangkap dorongan aliran air yang meluncur di saluran dan mengubahnya menjadi gerak putar pada poros utama.',
         extra: [
-          '<strong>Jumlah Bilah:</strong> 6 sudu melengkung penangkap arus',
-          '<strong>Poros Utama:</strong> Stainless steel berdiameter 30 mm'
+          '<strong>Konstruksi Sudu:</strong> Desain sudu melengkung cetak presisi untuk torsi optimal',
+          '<strong>Tumpuan Poros:</strong> Poros stainless steel ditopang bantalan pillow-block'
         ],
         anchor: [3.6, 2.05, 1.25],
         view: { theta: 0.44, phi: 1.06, radius: 11.2, target: [3.8, 2.15, 0.0] }
       },
       pulley: {
-        short: 'Pulley 1:4 & V-Belt',
+        short: 'Pulley & V-Belt',
         tag: 'KOMPONEN 03 · TRANSMISI PUTARAN',
-        title: 'Transmisi Pulley 4-Jari (1 : 4) & V-Belt',
+        title: 'Transmisi Pulley & V-Belt',
         img: 'media/images/components/comp-pulley.jpg?v=2',
-        desc: 'Roda pulley besar berjari empat di sisi luar saluran yang dihubungkan sabuk V-belt ke pulley kecil generator.',
-        func: 'Melipatgandakan kecepatan putaran poros kincir menjadi empat kali lebih cepat agar generator bekerja optimal.',
+        desc: 'Roda pulley penggerak di sisi luar saluran yang dihubungkan sabuk V-belt menuju pulley kecil pada poros generator.',
+        func: 'Meningkatkan kecepatan putaran dari poros turbin agar generator DC bekerja pada rentang putaran optimal.',
         extra: [
-          '<strong>Pulley Penggerak:</strong> Diameter 270 mm di sisi luar saluran',
-          '<strong>Pulley Generator:</strong> Diameter 67,5 mm (perbandingan 1 : 4)'
+          '<strong>Sistem Transmisi:</strong> Pulley peningkat putaran dengan sabuk V-belt di zona kering',
+          '<strong>Keunggulan:</strong> Memisahkan komponen listrik dari percikan air saluran'
         ],
         anchor: [3.9, 3.55, -2.32],
         view: { theta: 2.38, phi: 1.12, radius: 12.0, target: [5.7, 1.85, -2.2] }
@@ -1459,27 +1459,27 @@
       generator: {
         short: 'Generator DC',
         tag: 'KOMPONEN 04 · PEMBANGKIT LISTRIK',
-        title: 'Generator DC XD 3240',
+        title: 'Generator DC XD-3240',
         img: 'media/images/components/comp-generator.jpg?v=2',
-        desc: 'Unit generator arus searah (DC) berukuran ringkas yang ditempatkan di ujung hilir di luar jalur air.',
-        func: 'Mengubah putaran cepat dari sabuk transmisi pulley menjadi energi listrik arus searah (DC).',
+        desc: 'Unit generator magnet permanen arus searah (DC) berukuran ringkas yang ditempatkan aman di zona kering.',
+        func: 'Mengubah putaran mekanis dari transmisi pulley menjadi listrik arus searah (DC) untuk pengisian baterai dan Lampu LED Philips MyCare.',
         extra: [
-          '<strong>Tipe Unit:</strong> Permanent Magnet Generator DC XD 3240',
+          '<strong>Tipe Unit:</strong> Permanent Magnet Generator DC XD-3240',
           '<strong>Penempatan:</strong> Zona kering di ujung hilir saluran'
         ],
         anchor: [8.85, 1.45, -1.25],
         view: { theta: 1.85, phi: 1.10, radius: 9.8, target: [8.5, 1.35, -1.4] }
       },
       tank: {
-        short: 'Ember Air 60 L',
+        short: 'Penampung & Pompa',
         tag: 'KOMPONEN 05 · PENAMPUNG SIRKULASI',
-        title: 'Ember Penampung Air 60 Liter & Pompa',
+        title: 'Tangki Penampung & Pompa Shimizu PS-135 E',
         img: 'media/images/components/comp-pump.jpg?v=2',
-        desc: 'Ember silinder berwarna hijau berkapasitas 60 liter yang berada tepat di bawah bukaan keluar saluran.',
-        func: 'Menampung air yang jatuh dari ujung saluran agar dapat dipompa kembali dalam siklus aliran tertutup.',
+        desc: 'Tangki penampung di bawah bukaan keluar saluran yang terhubung dengan Pompa Air Shimizu PS-135 E.',
+        func: 'Menampung air dari hilir saluran lalu memompanya kembali ke bak atas melalui pipa PVC agar siklus aliran tertutup terus berjalan.',
         extra: [
-          '<strong>Kapasitas Wadah:</strong> 60 liter dengan pompa celup 100 W',
-          '<strong>Posisi:</strong> Tepat di bawah bibir keluaran saluran hilir'
+          '<strong>Pompa Sirkulasi:</strong> Pompa Air Shimizu PS-135 E untuk aliran kontinu',
+          '<strong>Posisi:</strong> Tepat di bawah bukaan keluar saluran hilir'
         ],
         anchor: [7.35, -2.05, 1.42],
         view: { theta: 0.62, phi: 1.18, radius: 13.5, target: [7.1, -1.8, 0.0] }
@@ -1794,7 +1794,7 @@
     addBox(gPulley, 'pulley', lenBot, 0.07, 0.10, (t1BotX + t2BotX) * 0.5, (t1BotY + t2BotY) * 0.5, pulleyZ, matBelt, 0, 0, angBot);
 
     /* =====================================================================
-       OBJECT 04: COMPACT GENERATOR DC XD 3240
+       OBJECT 04: COMPACT GENERATOR DC XD-3240
        ===================================================================== */
     var gGen = createGroup('generator');
     var genBody = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 1.10, 24), matGenBody.clone());
