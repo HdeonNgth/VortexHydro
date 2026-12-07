@@ -19,14 +19,8 @@
   var scrollCue = document.querySelector('.hero__scroll-cue');
   if (!hero || !canvas) return;
 
-  /* Disable heavy 2D canvas & procedural texture animation on smartphones */
-  if (window.matchMedia && window.matchMedia('(max-width: 768px)').matches) {
-    canvas.hidden = true;
-    if (heroTitle) { heroTitle.style.opacity = '1'; heroTitle.style.transform = 'none'; }
-    if (heroLead) { heroLead.style.opacity = '1'; heroLead.style.transform = 'none'; }
-    if (scrollCue) { scrollCue.style.opacity = '1'; scrollCue.style.transform = 'none'; }
-    return;
-  }
+  /* Smartphone mode: render 1 crisp static resting frame of the U-channel Hero (0 ongoing CPU/GPU) */
+  var isSmartphone = !!(window.matchMedia && window.matchMedia('(max-width: 768px)').matches);
 
   var ctx = canvas.getContext('2d', { alpha: true });
   if (!ctx) return;
@@ -208,8 +202,8 @@
     return ctx.createPattern(tc, 'repeat');
   }
 
-  var lightWallPattern = createConcreteWallPattern(false);
-  var darkWallPattern  = createConcreteWallPattern(true);
+  var lightWallPattern = isSmartphone ? null : createConcreteWallPattern(false);
+  var darkWallPattern  = isSmartphone ? null : createConcreteWallPattern(true);
 
   /* ---------- Responsive Sizing ---------- */
   var vw = 1280, vh = 720, dpr = 1;
@@ -684,8 +678,8 @@
     }, { threshold: 0.02 }).observe(hero);
   }
 
-  /* ALWAYS start at 0.0s so the cinema wide -> zoom-in follow intro plays on every page load! */
-  var introTime = 0;
+  /* ALWAYS start at 0.0s on desktop; on smartphones start directly at final resting frame (5.0s) */
+  var introTime = isSmartphone ? 5.0 : 0;
   var flowTime = 0;
   var lastT = performance.now();
 
@@ -723,11 +717,11 @@
   }
   syncHeroText(0, 0);
 
-  /* ---------- Main 60 FPS Render Loop ---------- */
+  /* ---------- Main 60 FPS Render Loop (Single Static Frame on Smartphone) ---------- */
   function render(now) {
-    requestAnimationFrame(render);
+    if (!isSmartphone) requestAnimationFrame(render);
     var beranda = document.getElementById('beranda');
-    if (!isInView || document.hidden || (beranda && beranda.hidden)) {
+    if (!isSmartphone && (!isInView || document.hidden || (beranda && beranda.hidden))) {
       lastT = now;
       return;
     }
@@ -997,5 +991,14 @@
     ctx.restore();
   }
 
-  requestAnimationFrame(render);
+  if (isSmartphone) {
+    render(performance.now());
+    window.addEventListener('resize', function () { render(performance.now()); });
+    window.addEventListener('vx:palettechange', function () { render(performance.now()); });
+    if ('MutationObserver' in window) {
+      new MutationObserver(function () { render(performance.now()); }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-pal'] });
+    }
+  } else {
+    requestAnimationFrame(render);
+  }
 })();

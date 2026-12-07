@@ -331,7 +331,7 @@
   var VIEWS = {
     ringkasan: ['Selamat Datang,', 'Admin PLT Mikro-Hidro', 'Pantau sensor ESP32, laporan berkala 5 menit, dan aktivitas Voxxy AI dalam satu tampilan.', 'Ringkasan'],
     'laporan-5m': ['Laporan', 'Per 5 Menit', 'Pilih paket laporan sensor tiap 5 menit yang ingin kamu ambil (unduh CSV / salin) atau abaikan.', 'Laporan 5 Menit'],
-    sensor: ['Sensor', '& Grafik Langsung', 'Pembacaan langsung ESP32 dari Supabase, daya PLN/generator, indikator RPM, dan log prototipe.', 'Sensor'],
+    sensor: ['Sensor', '& Grafik Langsung', 'Pembacaan langsung ESP32 dari Supabase, daya generator, tegangan baterai, indikator RPM, dan log prototipe.', 'Sensor'],
     laporan: ['Laporan', '24 Jam Terakhir', 'Ringkasan singkat kejadian hari ini: aktivitas chat AI, deteksi percakapan tidak pantas, dan log admin.', 'Laporan Harian'],
     'ai-chat': ['Riwayat', 'Chat AI', 'Pantau seluruh percakapan pengunjung berdasarkan sesi, cari kata kunci, filter tanggal, atau bersihkan data lama.', 'Riwayat Chat AI'],
     audit: ['Audit Log', '& Pembersihan', 'Catatan transparansi aktivitas pemantauan dan moderasi Administrator beserta kontrol pembersihan log.', 'Audit Log']
@@ -893,15 +893,15 @@
     if ($('kdDebitSub')) $('kdDebitSub').textContent = 'Puncak ' + Math.max(peakStats.debit, D.debit).toFixed(2) + ' L/s';
     if ($('kdRpmMini')) $('kdRpmMini').textContent = 'Poros ' + Math.round(D.rpmShaft) + ' · Gen ' + Math.round(D.rpmGen) + ' RPM';
     if ($('kdSocMini')) $('kdSocMini').textContent = 'SOC ' + Math.round(Number(liveData.bessSoc) || 0) + '%';
-    var plnW = Number(liveData.plnInW) || 0;
     var genW = Number(liveData.daya) || 0;
-    if ($('kdPowerVal')) $('kdPowerVal').textContent = (genW > 0 ? genW : plnW).toFixed(2);
-    if ($('kdPlnW')) $('kdPlnW').textContent = plnW.toFixed(1);
+    var eOut = Number(liveData.eOutWh) || 0;
+    if ($('kdPowerVal')) $('kdPowerVal').textContent = genW.toFixed(2);
     if ($('kdGenW')) $('kdGenW').textContent = genW.toFixed(1);
-    if ($('kdSensPln')) $('kdSensPln').textContent = plnW.toFixed(2);
+    if ($('kdGenWhMini')) $('kdGenWhMini').textContent = eOut.toFixed(1);
+    if ($('kdSensVbat')) $('kdSensVbat').textContent = (Number(D.vbat) || 0).toFixed(2);
+    if ($('kdSensSoc')) $('kdSensSoc').textContent = Math.round(Number(liveData.bessSoc) || 0);
     if ($('kdSensGen')) $('kdSensGen').textContent = genW.toFixed(2);
-    if ($('kdSensEin')) $('kdSensEin').textContent = (Number(liveData.eInWh) || 0).toFixed(2);
-    if ($('kdSensEout')) $('kdSensEout').textContent = (Number(liveData.eOutWh) || 0).toFixed(2);
+    if ($('kdSensEout')) $('kdSensEout').textContent = eOut.toFixed(2);
     if ($('kdVitalsBadge')) $('kdVitalsBadge').innerHTML = '<i></i>' + (liveData.online ? 'LIVE' : 'STANDBY');
 
     var st = $('dst');
@@ -968,14 +968,14 @@
   function renderImpactBars() {
     var box = $('kdImpactBars');
     if (!box) return;
-    var eIn = Number(liveData.eInWh) || 0;
+    var soc = Math.round(Number(liveData.bessSoc) || 0);
     var eOut = Number(liveData.eOutWh) || 0;
     var taken = rep5List.filter(function (r) { return getRep5Status(r.id) === 'taken'; }).length;
     var chats = Number(($('dkpiAiCnt') && $('dkpiAiCnt').textContent) || 0);
     if ($('kdEnergyNet')) $('kdEnergyNet').textContent = eOut.toFixed(2) + ' Wh';
-    if ($('kdEnergySub')) $('kdEnergySub').textContent = 'Masuk ' + eIn.toFixed(1) + ' Wh · Keluar ' + eOut.toFixed(1) + ' Wh';
+    if ($('kdEnergySub')) $('kdEnergySub').textContent = 'Energi terbangkit generator: ' + eOut.toFixed(2) + ' Wh';
     var cols = [
-      { lbl: 'PLN Wh', v: eIn, max: Math.max(eIn, 100), col: '#00A8E8' },
+      { lbl: 'SOC %', v: soc, max: 100, col: '#00A8E8' },
       { lbl: 'Gen Wh', v: eOut, max: Math.max(eOut, 100), col: '#10B981' },
       { lbl: 'Lap. 5m', v: taken, max: Math.max(taken, 5), col: '#F59E0B' },
       { lbl: 'Chat AI', v: chats, max: Math.max(chats, 10), col: '#111827' }

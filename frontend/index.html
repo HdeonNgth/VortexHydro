@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="styles/main.css?v=39">
+  <link rel="stylesheet" href="styles/main.css?v=40">
 </head>
 <body>
   <!-- Fixed Pure WebGL2 Metaball Water Fluid Background (Behind All Content) -->
@@ -1267,8 +1267,8 @@
                   <span class="dc__sub"><span id="dkpiAiCnt">0</span> chat AI · <span id="dkpiAiSub">0 sesi</span></span>
                 </div>
                 <div class="kd-dots-meta">
-                  <span><i style="background:#00A8E8"></i>PLN <b id="kdPlnW">0</b>W</span>
                   <span><i style="background:#10B981"></i>Gen <b id="kdGenW">0</b>W</span>
+                  <span><i style="background:#00A8E8"></i>Energi <b id="kdGenWhMini">0</b>Wh</span>
                 </div>
               </div>
             </button>
@@ -1380,7 +1380,7 @@
               </div>
               <div class="kd-impact-big">
                 <b id="kdEnergyNet">0.00 Wh</b>
-                <span id="kdEnergySub">Masuk 0 Wh · Keluar 0 Wh</span>
+                <span id="kdEnergySub">Energi terbangkit generator: 0.00 Wh</span>
               </div>
               <div class="kd-impact-bars" id="kdImpactBars"></div>
               <div class="kd-mini-recent">
@@ -1447,9 +1447,9 @@
                 <svg class="sp" viewBox="0 0 100 34" preserveAspectRatio="none"><polyline fill="none" stroke-width="2" points=""/></svg>
               </div>
               <div class="dc">
-                <div class="dc__top"><small>Daya PLN Masuk</small><span class="dc__ic">IN</span></div>
-                <b><span id="kdSensPln">0.00</span><em>W</em></b>
-                <span class="dc__sub">Total <span id="kdSensEin">0.00</span> Wh</span>
+                <div class="dc__top"><small>Tegangan Baterai</small><span class="dc__ic">BAT</span></div>
+                <b><span id="kdSensVbat">0.00</span><em>V</em></b>
+                <span class="dc__sub">SOC <span id="kdSensSoc">0</span>%</span>
               </div>
               <div class="dc">
                 <div class="dc__top"><small>Daya Generator Keluar</small><span class="dc__ic">OUT</span></div>
@@ -1865,9 +1865,9 @@
   <!-- Consolidated Scripts -->
   <script src="js/fluid-bg.js?v=3"></script>
   <script src="js/lib/three.min.js"></script>
-  <script src="js/hero-liquid.js?v=10"></script>
+  <script src="js/hero-liquid.js?v=11"></script>
   <script src="js/app.js?v=30"></script>
-  <script src="js/dashboard.js?v=11"></script>
+  <script src="js/dashboard.js?v=12"></script>
   <script src="js/i18n.js?v=22"></script>
   <script src="js/ai-assistant.js?v=12" defer></script>
 </body>

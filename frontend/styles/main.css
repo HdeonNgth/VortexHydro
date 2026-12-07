@@ -5295,25 +5295,13 @@ html[data-theme="dark"] .exp-card__pill { background: var(--blue); }
     -webkit-backdrop-filter: none !important;
   }
 
-  /* 2. Hide GPU-heavy background & hero canvases and blur aura orbs */
+  /* 2. Hide GPU-heavy WebGL background shader & blur aura orbs (keep static Hero canvas visible) */
   #vx-fluid-bg,
-  #hero-liquid-canvas,
   .hero__aura {
     display: none !important;
   }
 
   /* 3. Clean lightweight static Hero presentation on smartphones */
-  .hero--liquid {
-    min-height: 78svh;
-    background: linear-gradient(165deg, #F5FAFF 0%, #E6F3FF 52%, #F8FBFF 100%);
-  }
-  html[data-theme="dark"] .hero--liquid {
-    background: linear-gradient(165deg, #071426 0%, #0B213D 55%, #06101F 100%);
-  }
-  .hero__center {
-    max-width: min(440px, 90vw);
-    padding-inline: 16px;
-  }
   .hero__title,
   .hero__lead,
   .hero__scroll-cue {
