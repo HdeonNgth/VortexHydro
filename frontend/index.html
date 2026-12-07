@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="styles/main.css?v=46">
+  <link rel="stylesheet" href="styles/main.css?v=47">
 </head>
 <body>
   <!-- Fixed Pure WebGL2 Metaball Water Fluid Background (Behind All Content) -->
@@ -1125,159 +1125,61 @@
         </div>
       </section>
 
-      <!-- 04 / LEMBAR PENILAIAN DOSEN (OFFICIAL ACADEMIC RUBRIC SHEET) -->
+      <!-- 04 / HIGHLIGHT LEMBAR PENILAIAN DOSEN & JURI (SINGLE-COLUMN SLIDE CARD) -->
       <section class="doc-band doc-eval-sec" id="penilaian-dosen">
         <div class="wrap">
           <div class="doc-head" data-reveal>
-            <span class="doc-tag">04 / LEMBAR PENILAIAN DOSEN</span>
-            <span class="doc-ratio">RUBRIK RESMI · 100%</span>
+            <span class="doc-tag">04 / PENILAIAN DOSEN &amp; JURI</span>
+            <span class="doc-ratio" id="eval-slide-count">HIGHLIGHT · 01 / 03</span>
           </div>
 
-          <div class="eval-card" id="eval-sheet" data-reveal>
-            <header class="eval-head">
-              <div class="eval-head__left">
-                <span class="eval-badge">MATA KULIAH MEKANIKA FLUIDA · FAKULTAS VOKASI UM</span>
-                <h2 class="eval-title">Lembar Penilaian Proyek <em>PLT Mikro-Hidro</em></h2>
-                <p class="eval-sub">Program Studi Teknologi Rekayasa Pembangkit Energi · Universitas Negeri Malang. Isi skor tiap aspek (0–100) untuk menghitung nilai akhir &amp; huruf mutu secara otomatis.</p>
+          <div class="eval-hl" id="eval-hl" data-reveal>
+            <div class="eval-hl__top">
+              <div>
+                <span class="eval-hl__pill">★ HIGHLIGHT PENILAIAN RESMI</span>
+                <h2 class="eval-hl__title">Arsip Foto <em>Lembar Penilaian</em></h2>
+                <p class="eval-hl__sub">Dokumentasi foto kertas penilaian fisik dari dosen pengampu dan juri proyek PLT Mikro-Hidro. Geser kartu untuk melihat setiap lembar penilaian.</p>
               </div>
-              <div class="eval-scorebox" aria-live="polite">
-                <span class="eval-scorebox__lbl">Nilai Akhir</span>
-                <strong class="eval-scorebox__num" id="eval-total">85.0</strong>
-                <div class="eval-scorebox__grade">
-                  <b id="eval-grade">A</b>
-                  <span id="eval-pred">Sangat Baik</span>
+              <div class="eval-hl__ctrls">
+                <button type="button" class="eval-hl__upbtn" id="eval-upload-toggle" data-admin-only hidden>+ Unggah Foto</button>
+                <div class="eval-hl__arrows">
+                  <button type="button" class="eval-hl__nav" id="eval-prev" aria-label="Lembar penilaian sebelumnya">‹</button>
+                  <button type="button" class="eval-hl__nav" id="eval-next" aria-label="Lembar penilaian berikutnya">›</button>
                 </div>
               </div>
-            </header>
+            </div>
 
-            <form class="eval-form" id="eval-form" novalidate>
-              <div class="eval-meta">
-                <label class="eval-field">
-                  <span>Nama Dosen Penilai <em>*</em></span>
-                  <input type="text" id="eval-name" required maxlength="120" placeholder="Contoh: Dr. Eng. Nama Dosen, M.T." autocomplete="name">
+            <!-- Admin-Only Quick Photo Upload Form (Appears Only When Logged In as Admin) -->
+            <form class="eval-up" id="eval-up-form" hidden>
+              <div class="eval-up__grid">
+                <label class="eval-up__f">
+                  <span>Judul Lembar</span>
+                  <input type="text" id="eval-up-title" maxlength="90" placeholder="Contoh: Lembar Penilaian Dosen Pengampu" required>
                 </label>
-                <label class="eval-field">
-                  <span>NIP / NIDN <small>(opsional)</small></span>
-                  <input type="text" id="eval-nip" maxlength="40" placeholder="19xxxxxxxxxxxxxx">
+                <label class="eval-up__f">
+                  <span>Nama Dosen / Juri <small>(opsional)</small></span>
+                  <input type="text" id="eval-up-who" maxlength="80" placeholder="Contoh: Dr. Eng. Nama Dosen">
                 </label>
-                <label class="eval-field">
-                  <span>Tanggal Penilaian</span>
-                  <input type="date" id="eval-date" required>
+                <label class="eval-up__f">
+                  <span>Pilih Foto Kertas Penilaian</span>
+                  <input type="file" id="eval-up-file" accept="image/*" required>
                 </label>
               </div>
-
-              <div class="eval-rubric" role="group" aria-label="Rubrik Penilaian 6 Aspek">
-                <div class="eval-rubric__head">
-                  <span>Aspek Penilaian</span>
-                  <span>Bobot</span>
-                  <span>Skor (0–100)</span>
-                  <span>Terbobot</span>
-                </div>
-
-                <div class="eval-row" data-eval-key="modeling" data-weight="20">
-                  <div class="eval-row__info">
-                    <strong>1. Konsep &amp; Pemodelan Fluida</strong>
-                    <small>Analisis hidrodinamika, desain CAD 3D, simulasi CFD &amp; pemodelan matematis</small>
-                  </div>
-                  <span class="eval-wt">20%</span>
-                  <div class="eval-ctrl">
-                    <input type="range" min="0" max="100" value="85" data-eval-range aria-label="Skor Konsep dan Pemodelan Fluida">
-                    <input type="number" min="0" max="100" value="85" data-eval-num aria-label="Angka Konsep dan Pemodelan Fluida">
-                  </div>
-                  <output class="eval-weighted" data-eval-out>17.0</output>
-                </div>
-
-                <div class="eval-row" data-eval-key="mechanical" data-weight="20">
-                  <div class="eval-row__info">
-                    <strong>2. Fabrikasi Mekanikal &amp; Prototipe Fisik</strong>
-                    <small>Kualitas rangka besi hollow, saluran akrilik, turbin kincir air &amp; transmisi pulley</small>
-                  </div>
-                  <span class="eval-wt">20%</span>
-                  <div class="eval-ctrl">
-                    <input type="range" min="0" max="100" value="85" data-eval-range aria-label="Skor Fabrikasi Mekanikal">
-                    <input type="number" min="0" max="100" value="85" data-eval-num aria-label="Angka Fabrikasi Mekanikal">
-                  </div>
-                  <output class="eval-weighted" data-eval-out>17.0</output>
-                </div>
-
-                <div class="eval-row" data-eval-key="electrical" data-weight="20">
-                  <div class="eval-row__info">
-                    <strong>3. Kelistrikan, Sensor ESP32 &amp; Pengujian</strong>
-                    <small>Generator DC XD-3240, integrasi sensor ESP32–Supabase &amp; pengujian beban LED</small>
-                  </div>
-                  <span class="eval-wt">20%</span>
-                  <div class="eval-ctrl">
-                    <input type="range" min="0" max="100" value="85" data-eval-range aria-label="Skor Kelistrikan dan Pengujian">
-                    <input type="number" min="0" max="100" value="85" data-eval-num aria-label="Angka Kelistrikan dan Pengujian">
-                  </div>
-                  <output class="eval-weighted" data-eval-out>17.0</output>
-                </div>
-
-                <div class="eval-row" data-eval-key="software" data-weight="15">
-                  <div class="eval-row__info">
-                    <strong>4. Website Interaktif, Eksplorasi 3D &amp; Dashboard</strong>
-                    <small>Kualitas antarmuka web, visualisasi 3D interaktif, dashboard live &amp; asisten HYDRA</small>
-                  </div>
-                  <span class="eval-wt">15%</span>
-                  <div class="eval-ctrl">
-                    <input type="range" min="0" max="100" value="85" data-eval-range aria-label="Skor Website dan 3D">
-                    <input type="number" min="0" max="100" value="85" data-eval-num aria-label="Angka Website dan 3D">
-                  </div>
-                  <output class="eval-weighted" data-eval-out>12.8</output>
-                </div>
-
-                <div class="eval-row" data-eval-key="documentation" data-weight="15">
-                  <div class="eval-row__info">
-                    <strong>5. Dokumentasi, Video &amp; Presentasi</strong>
-                    <small>Kelengkapan rekap video, film proses uji coba, arsip divisi &amp; kejelasan penyampaian</small>
-                  </div>
-                  <span class="eval-wt">15%</span>
-                  <div class="eval-ctrl">
-                    <input type="range" min="0" max="100" value="85" data-eval-range aria-label="Skor Dokumentasi dan Presentasi">
-                    <input type="number" min="0" max="100" value="85" data-eval-num aria-label="Angka Dokumentasi dan Presentasi">
-                  </div>
-                  <output class="eval-weighted" data-eval-out>12.8</output>
-                </div>
-
-                <div class="eval-row" data-eval-key="teamwork" data-weight="10">
-                  <div class="eval-row__info">
-                    <strong>6. Kolaborasi Lintas Divisi &amp; Ketuntasan</strong>
-                    <small>Sinergi pengurus inti &amp; 7 divisi teknis, manajemen proyek, dan kesiapan demo</small>
-                  </div>
-                  <span class="eval-wt">10%</span>
-                  <div class="eval-ctrl">
-                    <input type="range" min="0" max="100" value="85" data-eval-range aria-label="Skor Kolaborasi Tim">
-                    <input type="number" min="0" max="100" value="85" data-eval-num aria-label="Angka Kolaborasi Tim">
-                  </div>
-                  <output class="eval-weighted" data-eval-out>8.5</output>
-                </div>
-              </div>
-
-              <label class="eval-field eval-field--full">
-                <span>Catatan, Evaluasi &amp; Saran Perbaikan dari Dosen</span>
-                <textarea id="eval-notes" rows="3" maxlength="1500" placeholder="Tuliskan catatan apresiasi, evaluasi teknis, atau saran pengembangan lanjutan untuk tim PLT Mikro-Hidro…"></textarea>
-              </label>
-
-              <div class="eval-foot">
-                <p class="eval-msg" id="eval-msg" role="status" aria-live="polite"></p>
-                <div class="eval-actions">
-                  <button type="button" class="c-btn c-btn--outline eval-btn" id="eval-reset">Atur Ulang</button>
-                  <button type="button" class="c-btn c-btn--outline eval-btn" id="eval-copy">Salin Ringkasan</button>
-                  <button type="button" class="c-btn c-btn--outline eval-btn" id="eval-print">Cetak / PDF</button>
-                  <button type="submit" class="c-btn c-btn--navy eval-btn" id="eval-submit">✓ Simpan Penilaian</button>
+              <div class="eval-up__foot">
+                <span class="eval-up__msg" id="eval-up-msg" role="status" aria-live="polite"></span>
+                <div class="eval-up__btns">
+                  <button type="button" class="c-btn c-btn--outline eval-btn" id="eval-up-cancel">Batal</button>
+                  <button type="submit" class="c-btn c-btn--navy eval-btn" id="eval-up-submit">Unggah ke Slide</button>
                 </div>
               </div>
             </form>
 
-            <div class="eval-hist" id="eval-hist">
-              <div class="eval-hist__head">
-                <h3>Riwayat Penilaian Tersimpan</h3>
-                <span class="eval-hist__cnt" id="eval-hist-cnt">0 penilaian</span>
-              </div>
-              <div class="eval-hist__list" id="eval-hist-list">
-                <p class="eval-hist__empty">Belum ada penilaian dosen yang tersimpan.</p>
-              </div>
+            <!-- Single-Column Highlight Slide Card Stage -->
+            <div class="eval-stage" id="eval-stage" aria-live="polite">
+              <div class="eval-track" id="eval-track"></div>
             </div>
+
+            <div class="eval-dots" id="eval-dots" role="tablist" aria-label="Pilih slide lembar penilaian"></div>
           </div>
 
           <div class="doc-closing" data-reveal>
@@ -2032,7 +1934,7 @@
   <script src="js/fluid-bg.js?v=3"></script>
   <script src="js/lib/three.min.js"></script>
   <script src="js/hero-liquid.js?v=12"></script>
-  <script src="js/app.js?v=34"></script>
+  <script src="js/app.js?v=35"></script>
   <script src="js/dashboard.js?v=15"></script>
   <script src="js/i18n.js?v=24"></script>
   <script src="js/ai-assistant.js?v=15" defer></script>

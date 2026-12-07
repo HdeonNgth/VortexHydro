@@ -1356,215 +1356,282 @@
     });
   })();
 
-  /* ---------- 8b. Official Lecturer Evaluation Sheet (#penilaian-dosen on #dokumentasi) ---------- */
-  (function initLecturerEvaluation() {
-    var form = $('eval-form');
-    if (!form) return;
+  /* ---------- 8b. Highlight Slide Card — Foto Lembar Penilaian Dosen & Juri (#penilaian-dosen) ---------- */
+  (function initEvalPhotoSlider() {
+    var track = $('eval-track'), dotsEl = $('eval-dots'), countEl = $('eval-slide-count');
+    var prevBtn = $('eval-prev'), nextBtn = $('eval-next'), stage = $('eval-stage');
+    var upToggle = $('eval-upload-toggle'), upForm = $('eval-up-form'), upCancel = $('eval-up-cancel');
+    var upTitle = $('eval-up-title'), upWho = $('eval-up-who'), upFile = $('eval-up-file'), upMsg = $('eval-up-msg'), upSub = $('eval-up-submit');
+    if (!track) return;
 
     var SUPA_URL = 'https://gzzwjmcedymcdazckgbc.supabase.co';
     var SUPA_KEY = (window.VX_AI_CONFIG && window.VX_AI_CONFIG.publishableKey) || 'sb_publishable_7jdLcpH7rK8GX1uxN8dSxw_9utM-GG9';
-    var rows = $$('.eval-row', form);
-    var nameIn = $('eval-name'), nipIn = $('eval-nip'), dateIn = $('eval-date'), notesIn = $('eval-notes');
-    var totalEl = $('eval-total'), gradeEl = $('eval-grade'), predEl = $('eval-pred'), msgEl = $('eval-msg');
-    var submitBtn = $('eval-submit'), copyBtn = $('eval-copy'), printBtn = $('eval-print'), resetBtn = $('eval-reset');
-    var histList = $('eval-hist-list'), histCnt = $('eval-hist-cnt');
 
-    function todayIso() {
-      var d = new Date();
-      var m = String(d.getMonth() + 1).padStart(2, '0');
-      var day = String(d.getDate()).padStart(2, '0');
-      return d.getFullYear() + '-' + m + '-' + day;
-    }
-    if (dateIn && !dateIn.value) dateIn.value = todayIso();
+    var PLACEHOLDER_SLIDES = [
+      {
+        id: 'ph-1', placeholder: true,
+        tag: 'SLOT 01 · DOSEN PENGAMPU',
+        title: 'Lembar Penilaian Dosen Pengampu',
+        evaluator: 'Mekanika Fluida · Fakultas Vokasi UM',
+        desc: 'Slot ini akan menampilkan foto lembar penilaian fisik dari dosen pengampu setelah sesi presentasi dan pengujian prototipe selesai.'
+      },
+      {
+        id: 'ph-2', placeholder: true,
+        tag: 'SLOT 02 · JURI TEKNIS',
+        title: 'Lembar Penilaian Juri Teknis',
+        evaluator: 'Evaluasi Prototipe & Kelistrikan',
+        desc: 'Dokumentasi hasil penilaian kertas fisik dari juri teknis terkait kinerja mekanikal, saluran akrilik, turbin kincir, dan generator.'
+      },
+      {
+        id: 'ph-3', placeholder: true,
+        tag: 'SLOT 03 · EVALUASI AKHIR',
+        title: 'Lembar Rekap & Catatan Juri',
+        evaluator: 'Penilaian Akhir Proyek PLT Mikro-Hidro',
+        desc: 'Foto lembar catatan akhir dan tanda tangan pengesahan penilaian proyek PLT Mikro-Hidro oleh tim penilai.'
+      }
+    ];
 
-    function gradeFor(score) {
-      if (score >= 85) return { letter: 'A', pred: 'Sangat Baik' };
-      if (score >= 80) return { letter: 'A-', pred: 'Sangat Baik' };
-      if (score >= 75) return { letter: 'B+', pred: 'Baik Sekali' };
-      if (score >= 70) return { letter: 'B', pred: 'Baik' };
-      if (score >= 65) return { letter: 'B-', pred: 'Cukup Baik' };
-      if (score >= 60) return { letter: 'C+', pred: 'Cukup' };
-      if (score >= 55) return { letter: 'C', pred: 'Cukup' };
-      if (score >= 40) return { letter: 'D', pred: 'Kurang' };
-      return { letter: 'E', pred: 'Sangat Kurang' };
-    }
+    var slides = PLACEHOLDER_SLIDES.slice();
+    var idx = 0;
 
-    function escHtml(s) {
+    function escH(s) {
       return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
       });
     }
 
-    function computeScores() {
-      var scores = {};
-      var total = 0;
-      rows.forEach(function (row) {
-        var key = row.getAttribute('data-eval-key');
-        var wt = Number(row.getAttribute('data-weight')) || 0;
-        var num = row.querySelector('[data-eval-num]');
-        var out = row.querySelector('[data-eval-out]');
-        var val = Math.max(0, Math.min(100, Math.round(Number(num && num.value) || 0)));
-        scores[key] = val;
-        var weighted = (val * wt) / 100;
-        total += weighted;
-        if (out) out.textContent = weighted.toFixed(1);
-      });
-      var g = gradeFor(total);
-      if (totalEl) totalEl.textContent = total.toFixed(1);
-      if (gradeEl) gradeEl.textContent = g.letter;
-      if (predEl) predEl.textContent = g.pred;
-      return { scores: scores, total: Number(total.toFixed(2)), grade: g.letter, pred: g.pred };
+    function getAdminJwt() {
+      try {
+        var raw = localStorage.getItem('vx_supa_session_v1');
+        if (raw) {
+          var s = JSON.parse(raw);
+          if (s && s.access_token) return s.access_token;
+        }
+      } catch (e) {}
+      return '';
     }
 
-    rows.forEach(function (row) {
-      var rng = row.querySelector('[data-eval-range]');
-      var num = row.querySelector('[data-eval-num]');
-      if (rng && num) {
-        rng.addEventListener('input', function () { num.value = rng.value; computeScores(); });
-        num.addEventListener('input', function () {
-          var v = Math.max(0, Math.min(100, Number(num.value) || 0));
-          rng.value = String(v);
-          computeScores();
+    function isAdminNow() {
+      return document.documentElement.dataset.authRole === 'admin' || !!getAdminJwt();
+    }
+
+    function goSlide(n) {
+      if (!slides.length) return;
+      idx = ((n % slides.length) + slides.length) % slides.length;
+      track.style.transform = 'translate3d(-' + (idx * 100) + '%,0,0)';
+      if (countEl) {
+        var cur = (idx + 1 < 10 ? '0' : '') + (idx + 1);
+        var tot = (slides.length < 10 ? '0' : '') + slides.length;
+        countEl.textContent = 'HIGHLIGHT · ' + cur + ' / ' + tot;
+      }
+      if (dotsEl) {
+        $$('.eval-dot', dotsEl).forEach(function (d, i) {
+          d.classList.toggle('is-active', i === idx);
+          d.setAttribute('aria-selected', String(i === idx));
         });
       }
-    });
-    computeScores();
-
-    function showEvalMsg(text, kind) {
-      if (!msgEl) return;
-      msgEl.textContent = text;
-      msgEl.className = 'eval-msg' + (kind ? ' is-' + kind : '');
     }
 
-    function loadEvaluations() {
-      if (!histList) return;
-      fetch(SUPA_URL + '/rest/v1/lecturer_evaluations?select=id,lecturer_name,lecturer_nip,eval_date,score_modeling,score_mechanical,score_electrical,score_software,score_documentation,score_teamwork,final_score,grade_letter,notes,created_at&order=created_at.desc&limit=20', {
+    function renderSlides() {
+      var admin = isAdminNow();
+      track.innerHTML = slides.map(function (s, i) {
+        var noStr = (i + 1 < 10 ? '0' : '') + (i + 1);
+        var mediaHtml = s.placeholder
+          ? '<div class="eval-slide__ph">' +
+              '<span class="eval-slide__ph-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span>' +
+              '<strong>Menunggu Foto Lembar Penilaian</strong>' +
+              '<span>Setelah juri menilai di kertas fisik, foto lembar penilaian akan diunggah dan ditampilkan langsung di sini.</span>' +
+            '</div>'
+          : '<img src="' + s.image_data + '" alt="' + escH(s.title) + '" data-eval-zoom="' + i + '" loading="lazy" decoding="async">';
+        var delHtml = (!s.placeholder && admin)
+          ? '<button type="button" class="kd-btn-sm kd-btn-sm--danger" data-eval-del="' + escH(s.id) + '">Hapus Foto</button>'
+          : '';
+        var zoomHtml = !s.placeholder
+          ? '<button type="button" class="kd-btn-sm" data-eval-zoom="' + i + '">Perbesar Foto ↗</button>'
+          : '';
+        return '<article class="eval-slide">' +
+          '<div class="eval-slide__media">' +
+            mediaHtml +
+            '<span class="eval-slide__badge">' + escH(s.placeholder ? 'SIAP DIISI' : 'TERVERIFIKASI') + '</span>' +
+          '</div>' +
+          '<div class="eval-slide__body">' +
+            '<span class="eval-slide__no">' + escH(s.tag || ('LEMBAR ' + noStr + ' · PENILAIAN FISIK')) + '</span>' +
+            '<h3>' + escH(s.title) + '</h3>' +
+            '<p>' + escH(s.desc || ('Dokumentasi lembar penilaian fisik oleh ' + (s.evaluator || 'Dosen / Juri PLT Mikro-Hidro') + '.')) + '</p>' +
+            '<div class="eval-slide__meta">' +
+              '<span>' + escH(s.evaluator || 'Dosen / Juri') + '</span>' +
+              '<span>' + escH(s.date || 'PLT Mikro-Hidro') + '</span>' +
+            '</div>' +
+            (zoomHtml || delHtml ? '<div class="eval-slide__acts">' + zoomHtml + delHtml + '</div>' : '') +
+          '</div>' +
+        '</article>';
+      }).join('');
+
+      if (dotsEl) {
+        dotsEl.innerHTML = slides.map(function (_, i) {
+          return '<button type="button" class="eval-dot' + (i === idx ? ' is-active' : '') + '" data-eval-dot="' + i + '" role="tab" aria-selected="' + (i === idx) + '" aria-label="Slide penilaian ' + (i + 1) + '"></button>';
+        }).join('');
+      }
+      goSlide(idx);
+    }
+
+    function loadEvalPhotos() {
+      fetch(SUPA_URL + '/rest/v1/evaluation_photos?select=id,title,evaluator,image_data,created_at&order=created_at.desc&limit=20', {
         headers: { apikey: SUPA_KEY, Accept: 'application/json' },
         cache: 'no-store'
       })
         .then(function (r) { return r.ok ? r.json() : []; })
-        .then(function (items) {
-          if (!Array.isArray(items)) items = [];
-          if (histCnt) histCnt.textContent = items.length + ' penilaian';
-          if (!items.length) {
-            histList.innerHTML = '<p class="eval-hist__empty">Belum ada penilaian dosen yang tersimpan.</p>';
-            return;
+        .then(function (rows) {
+          if (Array.isArray(rows) && rows.length) {
+            slides = rows.map(function (r, i) {
+              var dt = r.created_at ? new Date(r.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+              return {
+                id: r.id,
+                placeholder: false,
+                tag: 'LEMBAR ' + (i + 1 < 10 ? '0' : '') + (i + 1) + ' · PENILAIAN RESMI',
+                title: r.title || 'Lembar Penilaian Dosen',
+                evaluator: r.evaluator || 'Dosen / Juri Penilai',
+                date: dt || 'PLT Mikro-Hidro',
+                image_data: r.image_data
+              };
+            });
+          } else {
+            slides = PLACEHOLDER_SLIDES.slice();
           }
-          histList.innerHTML = items.map(function (it) {
-            var dt = it.eval_date ? String(it.eval_date) : '';
-            var nip = it.lecturer_nip ? ' · NIP/NIDN ' + escHtml(it.lecturer_nip) : '';
-            var noteHtml = it.notes ? '<p class="eval-item__note">' + escHtml(it.notes) + '</p>' : '';
-            return '<article class="eval-item">' +
-              '<div class="eval-item__top">' +
-                '<div class="eval-item__who"><strong>' + escHtml(it.lecturer_name) + '</strong><small>' + escHtml(dt) + nip + '</small></div>' +
-                '<span class="eval-item__score">' + Number(it.final_score || 0).toFixed(1) + ' / 100 · ' + escHtml(it.grade_letter || '-') + '</span>' +
-              '</div>' +
-              '<div class="eval-item__bars">' +
-                '<span>Fluida: ' + it.score_modeling + '</span>' +
-                '<span>Mekanikal: ' + it.score_mechanical + '</span>' +
-                '<span>Elektrikal: ' + it.score_electrical + '</span>' +
-                '<span>Web/3D: ' + it.score_software + '</span>' +
-                '<span>Dok: ' + it.score_documentation + '</span>' +
-                '<span>Tim: ' + it.score_teamwork + '</span>' +
-              '</div>' +
-              noteHtml +
-            '</article>';
-          }).join('');
+          idx = 0;
+          renderSlides();
         })
-        .catch(function () {});
+        .catch(function () { renderSlides(); });
     }
 
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var lecturerName = nameIn ? nameIn.value.trim() : '';
-      if (!lecturerName) {
-        showEvalMsg('Mohon isi Nama Dosen Penilai terlebih dahulu.', 'err');
-        if (nameIn) nameIn.focus();
+    function compressImageFile(file) {
+      return new Promise(function (resolve, reject) {
+        var reader = new FileReader();
+        reader.onerror = function () { reject(new Error('Gagal membaca file')); };
+        reader.onload = function () {
+          var img = new Image();
+          img.onerror = function () { reject(new Error('Format gambar tidak didukung')); };
+          img.onload = function () {
+            var maxSide = 1280;
+            var w = img.width, h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w >= h) { h = Math.round(h * (maxSide / w)); w = maxSide; }
+              else { w = Math.round(w * (maxSide / h)); h = maxSide; }
+            }
+            var c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            var g = c.getContext('2d');
+            g.fillStyle = '#FFFFFF';
+            g.fillRect(0, 0, w, h);
+            g.drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL('image/jpeg', 0.82));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', function () { goSlide(idx - 1); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { goSlide(idx + 1); });
+    if (dotsEl) {
+      dotsEl.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('[data-eval-dot]');
+        if (b) goSlide(+b.getAttribute('data-eval-dot') || 0);
+      });
+    }
+
+    /* Touch swipe support on the slide stage */
+    if (stage) {
+      var sx = 0, sy = 0, swiping = false;
+      stage.addEventListener('pointerdown', function (e) { sx = e.clientX; sy = e.clientY; swiping = true; });
+      stage.addEventListener('pointerup', function (e) {
+        if (!swiping) return;
+        swiping = false;
+        var dx = e.clientX - sx, dy = e.clientY - sy;
+        if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) goSlide(idx + (dx < 0 ? 1 : -1));
+      });
+    }
+
+    /* Zoom photo in modal & Admin delete */
+    track.addEventListener('click', function (e) {
+      var delBtn = e.target.closest && e.target.closest('[data-eval-del]');
+      if (delBtn) {
+        var delId = delBtn.getAttribute('data-eval-del');
+        var jwt = getAdminJwt();
+        if (!jwt) return;
+        if (!confirm('Hapus foto lembar penilaian ini?')) return;
+        fetch(SUPA_URL + '/rest/v1/evaluation_photos?id=eq.' + encodeURIComponent(delId), {
+          method: 'DELETE',
+          headers: { apikey: SUPA_KEY, Authorization: 'Bearer ' + jwt }
+        }).then(function () { loadEvalPhotos(); });
         return;
       }
-      var res = computeScores();
-      var payload = {
-        lecturer_name: lecturerName,
-        lecturer_nip: nipIn ? nipIn.value.trim() : '',
-        eval_date: (dateIn && dateIn.value) || todayIso(),
-        score_modeling: res.scores.modeling,
-        score_mechanical: res.scores.mechanical,
-        score_electrical: res.scores.electrical,
-        score_software: res.scores.software,
-        score_documentation: res.scores.documentation,
-        score_teamwork: res.scores.teamwork,
-        final_score: res.total,
-        grade_letter: res.grade,
-        notes: notesIn ? notesIn.value.trim() : ''
-      };
-      if (submitBtn) submitBtn.disabled = true;
-      showEvalMsg('Menyimpan lembar penilaian…', '');
-      fetch(SUPA_URL + '/rest/v1/lecturer_evaluations', {
-        method: 'POST',
-        headers: {
-          apikey: SUPA_KEY,
-          'Content-Type': 'application/json',
-          Prefer: 'return=minimal'
-        },
-        body: JSON.stringify(payload)
-      })
-        .then(function (r) {
-          if (!r.ok) throw new Error('HTTP ' + r.status);
-          showEvalMsg('Penilaian berhasil disimpan (' + res.total.toFixed(1) + ' · ' + res.grade + '). Terima kasih!', 'ok');
-          loadEvaluations();
-        })
-        .catch(function () {
-          showEvalMsg('Gagal menyimpan ke server. Anda tetap dapat mencetak PDF atau menyalin ringkasan.', 'err');
-        })
-        .finally(function () { if (submitBtn) submitBtn.disabled = false; });
+      var zm = e.target.closest && e.target.closest('[data-eval-zoom]');
+      if (zm) {
+        var s = slides[+zm.getAttribute('data-eval-zoom')];
+        if (!s || s.placeholder) return;
+        var w = window.open('', '_blank', 'noopener');
+        if (w) {
+          w.document.write('<title>' + escH(s.title) + '</title><body style="margin:0;background:#041326;display:grid;place-items:center;min-height:100vh"><img src="' + s.image_data + '" style="max-width:100%;max-height:100vh;object-fit:contain"></body>');
+        }
+      }
     });
 
-    if (copyBtn) {
-      copyBtn.addEventListener('click', function () {
-        var res = computeScores();
-        var summary = [
-          'LEMBAR PENILAIAN PROYEK PLT MIKRO-HIDRO (MEKANIKA FLUIDA — UM)',
-          'Dosen Penilai : ' + ((nameIn && nameIn.value.trim()) || '-'),
-          'NIP / NIDN    : ' + ((nipIn && nipIn.value.trim()) || '-'),
-          'Tanggal       : ' + ((dateIn && dateIn.value) || todayIso()),
-          '--------------------------------------------------',
-          '1. Konsep & Pemodelan Fluida (20%)      : ' + res.scores.modeling,
-          '2. Fabrikasi Mekanikal & Prototipe (20%): ' + res.scores.mechanical,
-          '3. Kelistrikan, Sensor & Uji Coba (20%) : ' + res.scores.electrical,
-          '4. Website, 3D & Dashboard (15%)        : ' + res.scores.software,
-          '5. Dokumentasi & Presentasi (15%)       : ' + res.scores.documentation,
-          '6. Kolaborasi Tim & Ketuntasan (10%)    : ' + res.scores.teamwork,
-          '--------------------------------------------------',
-          'NILAI AKHIR   : ' + res.total.toFixed(1) + ' / 100 (' + res.grade + ' — ' + res.pred + ')',
-          'Catatan Dosen : ' + ((notesIn && notesIn.value.trim()) || '-')
-        ].join('\n');
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(summary).then(function () {
-            showEvalMsg('Ringkasan penilaian berhasil disalin ke clipboard.', 'ok');
-          });
+    if (upToggle && upForm) {
+      upToggle.addEventListener('click', function () { upForm.hidden = !upForm.hidden; });
+    }
+    if (upCancel && upForm) {
+      upCancel.addEventListener('click', function () { upForm.hidden = true; });
+    }
+    if (upForm) {
+      upForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var jwt = getAdminJwt();
+        if (!jwt) {
+          if (upMsg) { upMsg.textContent = 'Login sebagai Admin terlebih dahulu untuk mengunggah foto.'; upMsg.className = 'eval-up__msg is-err'; }
+          return;
         }
+        var file = upFile && upFile.files && upFile.files[0];
+        if (!file) {
+          if (upMsg) { upMsg.textContent = 'Pilih file foto lembar penilaian terlebih dahulu.'; upMsg.className = 'eval-up__msg is-err'; }
+          return;
+        }
+        if (upSub) upSub.disabled = true;
+        if (upMsg) { upMsg.textContent = 'Mengompres & mengunggah foto…'; upMsg.className = 'eval-up__msg'; }
+        compressImageFile(file)
+          .then(function (dataUrl) {
+            return fetch(SUPA_URL + '/rest/v1/evaluation_photos', {
+              method: 'POST',
+              headers: {
+                apikey: SUPA_KEY,
+                Authorization: 'Bearer ' + jwt,
+                'Content-Type': 'application/json',
+                Prefer: 'return=minimal'
+              },
+              body: JSON.stringify({
+                title: (upTitle && upTitle.value.trim()) || 'Lembar Penilaian Dosen',
+                evaluator: (upWho && upWho.value.trim()) || 'Dosen / Juri Penilai',
+                image_data: dataUrl
+              })
+            });
+          })
+          .then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            if (upMsg) { upMsg.textContent = 'Foto lembar penilaian berhasil diunggah!'; upMsg.className = 'eval-up__msg is-ok'; }
+            upForm.reset();
+            setTimeout(function () { upForm.hidden = true; if (upMsg) upMsg.textContent = ''; }, 1200);
+            loadEvalPhotos();
+          })
+          .catch(function () {
+            if (upMsg) { upMsg.textContent = 'Gagal mengunggah foto. Pastikan Anda login sebagai Admin.'; upMsg.className = 'eval-up__msg is-err'; }
+          })
+          .finally(function () { if (upSub) upSub.disabled = false; });
       });
     }
 
-    if (printBtn) {
-      printBtn.addEventListener('click', function () { window.print(); });
-    }
-
-    if (resetBtn) {
-      resetBtn.addEventListener('click', function () {
-        rows.forEach(function (row) {
-          var rng = row.querySelector('[data-eval-range]');
-          var num = row.querySelector('[data-eval-num]');
-          if (rng) rng.value = '85';
-          if (num) num.value = '85';
-        });
-        if (notesIn) notesIn.value = '';
-        computeScores();
-        showEvalMsg('Skor dikembalikan ke nilai awal.', '');
-      });
-    }
-
-    loadEvaluations();
+    renderSlides();
+    loadEvalPhotos();
   })();
 
   /* ---------- 9. Tentang Kami Top Photo Slideshow (Auto 5s) ---------- */
