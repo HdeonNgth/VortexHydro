@@ -901,13 +901,12 @@
     if ($('kdSensVbat')) $('kdSensVbat').textContent = (Number(D.vbat) || 0).toFixed(2);
     if ($('kdSensSoc')) $('kdSensSoc').textContent = socPct;
     if ($('kdSensGen')) $('kdSensGen').textContent = genW.toFixed(2);
-    if ($('kdVitalsBadge')) $('kdVitalsBadge').innerHTML = '<i></i>' + (liveData.online ? 'LIVE' : 'STANDBY');
+    if ($('kdVitalsBadge')) $('kdVitalsBadge').innerHTML = '<i></i>' + (liveData.online ? 'ONLINE' : 'OFFLINE');
 
     var st = $('dst');
     if (st) {
-      if (liveData.online) { st.classList.remove('off'); st.classList.add('ok'); st.lastChild.textContent = 'LIVE · ESP32'; }
-      else if (liveData.hasData) { st.classList.remove('ok'); st.classList.add('off'); st.lastChild.textContent = 'STANDBY · ESP32'; }
-      else { st.classList.remove('ok'); st.classList.add('off'); st.lastChild.textContent = 'MENUNGGU SENSOR'; }
+      if (liveData.online) { st.classList.remove('off'); st.classList.add('ok'); st.lastChild.textContent = 'ONLINE'; }
+      else { st.classList.remove('ok'); st.classList.add('off'); st.lastChild.textContent = 'OFFLINE'; }
     }
     renderMiniBars();
     renderParameterTargets();
@@ -1044,7 +1043,7 @@
     var sEl = $('kdSummaryLine');
     if (sEl) {
       var pending = rep5List.filter(function (r) { return getRep5Status(r.id) === 'pending'; }).length;
-      var sensorTxt = liveData.online ? 'Sensor ESP32 aktif LIVE' : (liveData.hasData ? 'Sensor ESP32 standby (data terakhir termuat)' : 'Menunggu sinyal ESP32');
+      var sensorTxt = liveData.online ? 'ESP32 Online' : 'ESP32 Offline';
       sEl.textContent = sensorTxt + ' · ' + pending + ' laporan 5 menit menunggu keputusan';
     }
   }
@@ -1199,7 +1198,7 @@
     rep5LiveSamples = [];
     var id = 'live-' + now.getTime();
     var lbl = 'Laporan 5 Menit · ' + hm(start) + ' – ' + hm(now);
-    var sub = (isAuto ? 'Otomatis tiap 5 menit' : 'Snapshot manual Admin') + ' · ' + (liveData.online ? 'ESP32 LIVE' : 'Data Terakhir');
+    var sub = (isAuto ? 'Otomatis tiap 5 menit' : 'Snapshot manual Admin') + ' · ' + (liveData.online ? 'ESP32 Online' : 'ESP32 Offline');
     var pkg = summarizeBucket(id, lbl, sub, samples, now.getTime());
     rep5List.unshift(pkg);
     rep5NextAt = Date.now() + REP5_INTERVAL_MS;
@@ -1236,7 +1235,7 @@
   }
 
   function exportRep5Csv(rep) {
-    var header = 'paket,id_log,op_s,debit_Ls,vbat_V,rpm_shaft,rpm_gen,daya_W,in_wh,out_wh';
+    var header = 'paket,id_log,op_s,debit_Ls,vbat_V,rpm_shaft,rpm_gen,daya_W';
     var lines = [header].concat((rep.rows || []).map(function (r) {
       return [
         '"' + String(rep.label).replace(/"/g, '""') + '"',
@@ -1246,16 +1245,51 @@
         (Number(r.vbat) || 0).toFixed(3),
         (Number(r.rpm_shaft != null ? r.rpm_shaft : r.rpmShaft) || 0).toFixed(1),
         (Number(r.rpm_gen != null ? r.rpm_gen : r.rpmGen) || 0).toFixed(1),
-        (Number(r.out_peak_w != null ? r.out_peak_w : (r.daya || 0)) || 0).toFixed(2),
-        (Number(r.in_wh) || 0).toFixed(4),
-        (Number(r.out_wh) || 0).toFixed(4)
+        (Number(r.out_peak_w != null ? r.out_peak_w : (r.daya || 0)) || 0).toFixed(2)
       ].join(',');
     }));
-    var safeName = 'vortex-laporan-5m-' + String(rep.id).replace(/[^a-zA-Z0-9_-]/g, '') + '.csv';
+    var safeName = 'plt-mikro-hidro-laporan-5m-' + String(rep.id).replace(/[^a-zA-Z0-9_-]/g, '') + '.csv';
     downloadCsvFile(safeName, lines.join('\n'));
     setRep5Status(rep.id, 'taken');
     pushClockEvent('report', 'Diambil: ' + rep.label, 'Diambil', 'is-live', Date.now());
     logEvt('Laporan 5 menit diambil & diunduh (' + safeName + ')', 'o');
+  }
+
+  function deleteTelemetryRowsFromSupabase(rowIds) {
+    if (!rowIds || !rowIds.length || authState.role !== 'admin') return Promise.resolve();
+    var chunks = [];
+    for (var i = 0; i < rowIds.length; i += 120) chunks.push(rowIds.slice(i, i + 120));
+    return chunks.reduce(function (p, chunk) {
+      return p.then(function () {
+        var url = SUPA_URL + '/rest/v1/telemetry_log?id=in.(' + chunk.join(',') + ')';
+        return fetch(url, { method: 'DELETE', headers: supaRestHeaders() });
+      });
+    }, Promise.resolve()).catch(function () {});
+  }
+
+  function deleteRep5Packages(ids) {
+    if (!Array.isArray(ids) || !ids.length) return;
+    var idSet = {};
+    ids.forEach(function (id) { idSet[id] = true; });
+    var rowIds = [];
+    var removedCount = 0;
+    rep5List = rep5List.filter(function (rep) {
+      if (!idSet[rep.id]) return true;
+      removedCount++;
+      (rep.rows || []).forEach(function (r) {
+        if (r && r.id != null && !isNaN(Number(r.id))) rowIds.push(Number(r.id));
+      });
+      delete rep5Decisions[rep.id];
+      return false;
+    });
+    if (!removedCount) return;
+    saveRep5Decisions();
+    renderFiveMinReports();
+    renderImpactBars();
+    updateExecutiveHeaderLine();
+    logEvt('Menghapus ' + removedCount + ' paket laporan 5 menit' + (rowIds.length ? ' (' + rowIds.length + ' baris log)' : ''), 'w');
+    pushClockEvent('report', 'Dihapus ' + removedCount + ' paket laporan 5 menit', 'Dihapus', '', Date.now());
+    deleteTelemetryRowsFromSupabase(rowIds);
   }
 
   function renderRep5CardHtml(rep) {
@@ -1264,10 +1298,12 @@
     var acts = st === 'pending'
       ? '<button type="button" class="kd-btn-sm" data-r5-preview="' + esc(rep.id) + '">Pratinjau</button>' +
         '<button type="button" class="kd-btn-sm kd-btn-sm--ghost" data-r5-skip="' + esc(rep.id) + '">Abaikan</button>' +
-        '<button type="button" class="kd-btn-sm kd-btn-sm--pri" data-r5-take="' + esc(rep.id) + '">✓ Ambil</button>'
+        '<button type="button" class="kd-btn-sm kd-btn-sm--pri" data-r5-take="' + esc(rep.id) + '">✓ Ambil</button>' +
+        '<button type="button" class="kd-btn-sm kd-btn-sm--danger" data-r5-delete="' + esc(rep.id) + '" title="Hapus laporan ini">Hapus</button>'
       : '<button type="button" class="kd-btn-sm" data-r5-preview="' + esc(rep.id) + '">Pratinjau</button>' +
         '<button type="button" class="kd-btn-sm kd-btn-sm--ghost" data-r5-restore="' + esc(rep.id) + '">Pulihkan</button>' +
-        '<button type="button" class="kd-btn-sm kd-btn-sm--pri" data-r5-take="' + esc(rep.id) + '">Unduh CSV</button>';
+        '<button type="button" class="kd-btn-sm kd-btn-sm--pri" data-r5-take="' + esc(rep.id) + '">Unduh CSV</button>' +
+        '<button type="button" class="kd-btn-sm kd-btn-sm--danger" data-r5-delete="' + esc(rep.id) + '" title="Hapus laporan ini">Hapus</button>';
     return '<article class="kd-rep-card is-' + st + '">' +
       '<div class="kd-rep-card__top">' +
         '<span class="kd-rep-card__ic">5m</span>' +
@@ -1402,6 +1438,12 @@
     if (skipBtn) { setRep5Status(skipBtn.getAttribute('data-r5-skip'), 'skipped'); return; }
     var resBtn = e.target.closest && e.target.closest('[data-r5-restore]');
     if (resBtn) { setRep5Status(resBtn.getAttribute('data-r5-restore'), 'pending'); return; }
+    var delBtn = e.target.closest && e.target.closest('[data-r5-delete]');
+    if (delBtn) {
+      var delId = delBtn.getAttribute('data-r5-delete');
+      if (confirm('Hapus paket laporan Excel/CSV ini secara permanen?')) deleteRep5Packages([delId]);
+      return;
+    }
   });
 
   if ($('kdRep5QuickTabs')) {
@@ -1433,6 +1475,21 @@
       renderImpactBars();
     });
   }
+  if ($('kdRep5DelSkipped')) {
+    $('kdRep5DelSkipped').addEventListener('click', function () {
+      var skippedIds = rep5List.filter(function (r) { return getRep5Status(r.id) === 'skipped'; }).map(function (r) { return r.id; });
+      if (!skippedIds.length) { alert('Tidak ada laporan berstatus Diabaikan.'); return; }
+      if (confirm('Hapus permanen ' + skippedIds.length + ' paket laporan yang diabaikan?')) deleteRep5Packages(skippedIds);
+    });
+  }
+  if ($('kdRep5DelAll')) {
+    $('kdRep5DelAll').addEventListener('click', function () {
+      if (!rep5List.length) return;
+      if (confirm('Hapus permanen SEMUA ' + rep5List.length + ' paket laporan 5 menit dari daftar & Supabase?')) {
+        deleteRep5Packages(rep5List.map(function (r) { return r.id; }));
+      }
+    });
+  }
   if ($('kdRep5ExportAll')) {
     $('kdRep5ExportAll').addEventListener('click', function () {
       if (!rep5List.length) return;
@@ -1456,6 +1513,13 @@
   }
   if ($('kdModClose')) $('kdModClose').addEventListener('click', closeRep5Modal);
   if ($('kdRepModal')) $('kdRepModal').addEventListener('mousedown', function (e) { if (e.target === this) closeRep5Modal(); });
+  if ($('kdModDelete')) $('kdModDelete').addEventListener('click', function () {
+    if (!rep5ActiveModalId) return;
+    if (confirm('Hapus paket laporan Excel/CSV ini secara permanen?')) {
+      deleteRep5Packages([rep5ActiveModalId]);
+      closeRep5Modal();
+    }
+  });
   if ($('kdModSkip')) $('kdModSkip').addEventListener('click', function () { if (rep5ActiveModalId) setRep5Status(rep5ActiveModalId, 'skipped'); closeRep5Modal(); });
   if ($('kdModTake')) $('kdModTake').addEventListener('click', function () {
     var rep = rep5List.find(function (r) { return r.id === rep5ActiveModalId; });
@@ -1497,21 +1561,15 @@
         rows.reverse();
         K.forEach(function (k) { hist[k] = []; });
         rows.forEach(function (row) {
+          var rawVb = Number(row.vbat) || 0;
           hist.debit.push(Number(row.debit) || 0);
-          hist.vbat.push(Number(row.vbat) || 0);
+          hist.vbat.push(rawVb < 1.5 ? 0 : rawVb);
           hist.rpmShaft.push(Number(row.rpm_shaft) || 0);
           hist.rpmGen.push(Number(row.rpm_gen) || 0);
         });
-        var last = rows[rows.length - 1];
-        liveData.debit = Number(last.debit) || 0;
-        liveData.vbat = Number(last.vbat) || 0;
-        liveData.rpmShaft = Number(last.rpm_shaft) || 0;
-        liveData.rpmGen = Number(last.rpm_gen) || 0;
-        liveData.daya = Number(last.out_peak_w) || liveData.daya || 0;
-        liveData.hasData = true;
         espHistoryLoaded = true;
         renderTelemetry(false);
-        logEvt('Riwayat ESP32 dimuat (' + rows.length + ' titik dari Supabase)', 'o');
+        logEvt('Riwayat grafik ESP32 dimuat (' + rows.length + ' titik dari Supabase)', 'o');
         pushClockEvent('sensor', 'Sinkron ' + rows.length + ' titik sensor dari Supabase', 'Selesai', '', Date.now());
       })
       .catch(function () {});
@@ -1520,11 +1578,16 @@
   function pollEspLive() {
     if (!run || authState.role !== 'admin' || location.hash !== '#dashboard' || espPollInFlight) return;
     espPollInFlight = true;
-    var url = SUPA_URL + '/rest/v1/live_telemetry?id=eq.live&select=debit,vbat,rpm_shaft,rpm_gen,gen_out_w,pln_in_w,bess_soc,e_in_wh,e_out_wh,op_s,ts,updated_at&limit=1';
+    var url = SUPA_URL + '/rest/v1/live_telemetry?id=eq.live&select=debit,vbat,rpm_shaft,rpm_gen,gen_out_w,bess_soc,op_s,ts,updated_at&limit=1';
     fetch(url, { headers: supaRestHeaders(), cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (rows) {
-        if (!Array.isArray(rows) || !rows.length) return;
+        if (!Array.isArray(rows) || !rows.length) {
+          liveData.debit = 0; liveData.vbat = 0; liveData.rpmShaft = 0; liveData.rpmGen = 0; liveData.daya = 0; liveData.bessSoc = 0;
+          liveData.online = false;
+          renderTelemetry(false);
+          return;
+        }
         var row = rows[0];
         var updatedIso = row.updated_at || '';
         var updatedMs = updatedIso ? Date.parse(updatedIso) : 0;
@@ -1533,21 +1596,31 @@
         var freshByClock = updatedMs > 0 && (Date.now() - updatedMs) <= ESP_ONLINE_WINDOW_MS;
         var isLiveNow = freshByClock || (espLastUpdatedAt !== '' && changed);
 
-        liveData.debit = Number(row.debit) || 0;
-        liveData.vbat = Number(row.vbat) || 0;
-        liveData.rpmShaft = Number(row.rpm_shaft) || 0;
-        liveData.rpmGen = Number(row.rpm_gen) || 0;
-        liveData.daya = Number(row.gen_out_w) || 0;
-        liveData.plnInW = Number(row.pln_in_w) || 0;
-        liveData.bessSoc = Number(row.bess_soc) || 0;
-        liveData.eInWh = Number(row.e_in_wh) || 0;
-        liveData.eOutWh = Number(row.e_out_wh) || 0;
-        liveData.opS = Number(row.op_s) || 0;
-        liveData.ts = updatedMs || Date.now();
-        liveData.hasData = true;
-        liveData.online = isLiveNow;
+        if (isLiveNow) {
+          var rawVbat = Number(row.vbat) || 0;
+          liveData.debit = Number(row.debit) || 0;
+          /* Filter floating ADC noise (< 1.5 V) when battery is not wired to ESP32 */
+          liveData.vbat = rawVbat < 1.5 ? 0 : rawVbat;
+          liveData.rpmShaft = Number(row.rpm_shaft) || 0;
+          liveData.rpmGen = Number(row.rpm_gen) || 0;
+          liveData.daya = Number(row.gen_out_w) || 0;
+          liveData.bessSoc = liveData.vbat > 0 ? (Number(row.bess_soc) || 0) : 0;
+          liveData.opS = Number(row.op_s) || 0;
+          liveData.ts = updatedMs || Date.now();
+          liveData.hasData = true;
+          liveData.online = true;
+        } else {
+          /* ESP32 OFFLINE: zero out all live readouts so no stale numbers appear */
+          liveData.debit = 0;
+          liveData.vbat = 0;
+          liveData.rpmShaft = 0;
+          liveData.rpmGen = 0;
+          liveData.daya = 0;
+          liveData.bessSoc = 0;
+          liveData.online = false;
+        }
 
-        if (changed) {
+        if (isLiveNow && changed) {
           rep5LiveSamples.push({
             debit: liveData.debit,
             vbat: liveData.vbat,
@@ -1558,13 +1631,13 @@
           });
         }
 
-        var shouldRecord = changed || hist.debit.length === 0;
+        var shouldRecord = isLiveNow && changed;
         if (isLiveNow && !espWasOnline) {
-          logEvt('Sensor ESP32 terhubung LIVE dari Supabase', 'o');
-          pushClockEvent('sensor', 'ESP32 mengirim data sensor secara live', 'Live', 'is-live', Date.now());
+          logEvt('Status ESP32: ONLINE', 'o');
+          pushClockEvent('sensor', 'ESP32 Online · data sensor mengalir', 'Online', 'is-live', Date.now());
         } else if (!isLiveNow && espWasOnline) {
-          logEvt('Sinyal live ESP32 terhenti · menampilkan data terakhir', 'w');
-          pushClockEvent('warn', 'Sinyal live ESP32 berhenti · mode standby', 'Standby', 'is-wait', Date.now());
+          logEvt('Status ESP32: OFFLINE', 'w');
+          pushClockEvent('warn', 'ESP32 Offline · seluruh parameter direset ke 0', 'Offline', 'is-wait', Date.now());
         }
         espWasOnline = isLiveNow;
         espLastUpdatedAt = updatedIso;

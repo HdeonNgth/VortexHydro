@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="styles/main.css?v=40">
+  <link rel="stylesheet" href="styles/main.css?v=41">
 </head>
 <body>
   <!-- Fixed Pure WebGL2 Metaball Water Fluid Background (Behind All Content) -->
@@ -1176,7 +1176,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
               <input type="search" id="dquickIn" placeholder="Cari chat AI, sesi, atau laporan…">
             </form>
-            <span class="dpill off" id="dst"><i></i><span>MENUNGGU SENSOR</span></span>
+            <span class="dpill off" id="dst"><i></i><span>OFFLINE</span></span>
             <button class="dpill" id="dpause" type="button" title="Jeda atau lanjutkan pembaruan live">Jeda</button>
             <button class="dpill" type="button" data-theme-toggle aria-label="Ganti tema">Tema</button>
             <button class="kd-cta" id="kdSnapNow" type="button">+ Laporan 5m</button>
@@ -1424,7 +1424,11 @@
               <button type="button" data-rf="taken">Diambil</button>
               <button type="button" data-rf="skipped">Diabaikan</button>
             </div>
-            <button type="button" class="dpill dpill--sm" id="kdRep5ResetState">Reset Status Pilihan</button>
+            <div class="kd-rep5-bar__acts">
+              <button type="button" class="dpill dpill--sm" id="kdRep5ResetState">Reset Status</button>
+              <button type="button" class="dpill dpill--sm dai__danger" id="kdRep5DelSkipped">Hapus Diabaikan</button>
+              <button type="button" class="dpill dpill--sm dai__danger" id="kdRep5DelAll">Hapus Semua</button>
+            </div>
           </div>
 
           <div class="kd-rep5-grid" id="kdRep5FullList">
@@ -1518,6 +1522,7 @@
               <div class="kd-modal__checks" id="kdModChecks"></div>
             </div>
             <div class="kd-modal__foot">
+              <button type="button" class="dpill dai__danger" id="kdModDelete">Hapus</button>
               <button type="button" class="dpill" id="kdModSkip">Abaikan</button>
               <button type="button" class="dpill" id="kdModCopy">Salin Ringkasan</button>
               <button type="button" class="kd-cta" id="kdModTake">✓ Ambil &amp; Unduh CSV</button>
@@ -1867,7 +1872,7 @@
   <script src="js/lib/three.min.js"></script>
   <script src="js/hero-liquid.js?v=11"></script>
   <script src="js/app.js?v=30"></script>
-  <script src="js/dashboard.js?v=13"></script>
+  <script src="js/dashboard.js?v=14"></script>
   <script src="js/i18n.js?v=22"></script>
   <script src="js/ai-assistant.js?v=12" defer></script>
 </body>

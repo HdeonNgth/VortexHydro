@@ -3501,6 +3501,23 @@ html[data-theme="dark"] .hiw {
   .hiw__hint { flex-basis: 100%; }
 }
 
+.kd-rep5-bar__acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.kd-btn-sm--danger {
+  background: rgba(239, 68, 68, 0.08);
+  color: #DC2626;
+  border-color: rgba(239, 68, 68, 0.25);
+}
+.kd-btn-sm--danger:hover {
+  background: #DC2626;
+  color: #FFFFFF;
+  border-color: #DC2626;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hiw__ring--2,
   .hiw__drop,
@@ -4665,6 +4682,23 @@ html[data-theme="dark"] .vai__delall { color: #FCA5A5; }
 .vai__delall:disabled { opacity: 0.4; cursor: default; }
 .vai__load { margin: auto; font-size: 0.84rem; color: var(--muted); }
 
+.kd-rep5-bar__acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.kd-btn-sm--danger {
+  background: rgba(239, 68, 68, 0.08);
+  color: #DC2626;
+  border-color: rgba(239, 68, 68, 0.25);
+}
+.kd-btn-sm--danger:hover {
+  background: #DC2626;
+  color: #FFFFFF;
+  border-color: #DC2626;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .vxpet__body, .vxpet__tail, .vxpet__zzz i, .vxpet__think, .vxpet.is-boop, .vxpet__spark {
     animation: none !important;
@@ -5272,6 +5306,23 @@ html[data-theme="dark"] .exp-card__pill { background: var(--blue); }
 
 .doc-stage--video video {
   pointer-events: none;
+}
+
+.kd-rep5-bar__acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.kd-btn-sm--danger {
+  background: rgba(239, 68, 68, 0.08);
+  color: #DC2626;
+  border-color: rgba(239, 68, 68, 0.25);
+}
+.kd-btn-sm--danger:hover {
+  background: #DC2626;
+  color: #FFFFFF;
+  border-color: #DC2626;
 }
 
 @media (prefers-reduced-motion: reduce) {
