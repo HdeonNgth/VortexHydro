@@ -4406,17 +4406,17 @@ html[data-theme="dark"] .dai__owner { color: var(--sky); }
 .vai__panel[hidden] { display: none; }
 .vai__panel.is-in { opacity: 1; transform: none; }
 
-/* Lounging Interactive 3-Headed HYDRA Dragon Dock Perched on the Top Rim */
+/* Minimalist Emblem-Matched Water-Dragon Spirit Dock Perched on the Top Rim */
 .vxpet-dock {
-  position: absolute; top: -54px; left: 16px; right: 16px; height: 64px;
+  position: absolute; top: -46px; left: 20px; right: 16px; height: 54px;
   display: flex; align-items: flex-end; gap: 8px;
   pointer-events: none; z-index: 4;
 }
 .vxpet {
-  position: relative; width: 136px; height: 64px; padding: 0; border: 0;
+  position: relative; width: 116px; height: 54px; padding: 0; border: 0;
   background: transparent; cursor: grab; pointer-events: auto; flex: none;
   touch-action: none; user-select: none; -webkit-tap-highlight-color: transparent;
-  filter: drop-shadow(0 6px 12px rgba(var(--navy-rgb), 0.16));
+  filter: drop-shadow(0 5px 10px rgba(var(--navy-rgb), 0.14));
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .vxpet:active { cursor: grabbing; }
@@ -4427,9 +4427,9 @@ html[data-theme="dark"] .dai__owner { color: var(--sky); }
 
 .vxpet__svg { width: 100%; height: 100%; overflow: visible; }
 .vxpet__body { transform-box: fill-box; transform-origin: center bottom; }
-.vxpet__tail { transform-box: fill-box; transform-origin: left center; }
-.hydra__h { transform-box: fill-box; transform-origin: center bottom; transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
-.hydra__splash { opacity: 0; transform: scale(0.85); transform-box: fill-box; transform-origin: center; transition: opacity 0.25s ease, transform 0.28s ease; }
+.vxpet__tail { transform-box: fill-box; transform-origin: right center; }
+.hydra__crest { transform-box: fill-box; transform-origin: center bottom; transition: transform 0.25s ease; }
+.hydra__drop { opacity: 0.72; transition: transform 0.28s ease, opacity 0.25s ease; }
 .vxpet__cheek { opacity: 0.45; transition: opacity 0.25s ease; }
 
 /* Face Expression Visibility per Mood */
@@ -4440,21 +4440,16 @@ html[data-theme="dark"] .dai__owner { color: var(--sky); }
 .vxpet[data-mood="peek"]  .vxpet__face--peek,
 .vxpet[data-mood="think"] .vxpet__face--think { display: inline; }
 
-/* HYDRA 3-Head Mood Choreography */
+/* Refined Calm Mood Motions */
 .vxpet[data-mood="sleep"] .vxpet__body { animation: vxPetBreathe 3.4s ease-in-out infinite; }
-.vxpet[data-mood="sleep"] .hydra__h--c { transform: translateY(6px); }
-.vxpet[data-mood="sleep"] .hydra__h--l { transform: translate(3px, 4px) rotate(-6deg); }
-.vxpet[data-mood="sleep"] .hydra__h--r { transform: translate(-3px, 4px) rotate(6deg); }
 .vxpet[data-mood="awake"] .vxpet__tail,
-.vxpet[data-mood="happy"] .vxpet__tail { animation: vxPetTail 1.15s ease-in-out infinite; }
-.vxpet[data-mood="happy"] .vxpet__cheek { opacity: 0.92; }
-.vxpet[data-mood="happy"] .hydra__h--c { transform: translateY(-5px) scale(1.04); }
-.vxpet[data-mood="happy"] .hydra__h--l { transform: translate(-2px, -2px) rotate(-5deg); }
-.vxpet[data-mood="happy"] .hydra__h--r { transform: translate(2px, -2px) rotate(5deg); }
-.vxpet[data-mood="happy"] .hydra__splash { opacity: 1; transform: scale(1); }
-.vxpet[data-mood="peek"] .vxpet__body { transform: translateY(3px); }
+.vxpet[data-mood="happy"] .vxpet__tail { animation: vxPetTail 1.25s ease-in-out infinite; }
+.vxpet[data-mood="happy"] .vxpet__cheek { opacity: 0.9; }
+.vxpet[data-mood="happy"] .hydra__crest--l { transform: rotate(-6deg); }
+.vxpet[data-mood="happy"] .hydra__crest--t { transform: rotate(6deg); }
+.vxpet[data-mood="happy"] .hydra__drop { opacity: 1; transform: translateY(-3px); }
+.vxpet[data-mood="peek"] .vxpet__body { transform: translateY(2px); }
 .vxpet[data-mood="think"] .vxpet__body { animation: vxPetThink 2.2s ease-in-out infinite; }
-.vxpet[data-mood="think"] .hydra__h--c { transform: rotate(4deg); }
 
 /* Cozy Sleeping zZz Floating Bubble */
 .vxpet__zzz {
