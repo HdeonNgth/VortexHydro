@@ -329,7 +329,7 @@
   page.insertBefore(locked, dashEl);
 
   var VIEWS = {
-    ringkasan: ['Selamat Datang,', 'Admin Vortex', 'Pantau sensor ESP32, laporan berkala 5 menit, dan aktivitas Voxxy AI dalam satu tampilan.', 'Ringkasan'],
+    ringkasan: ['Selamat Datang,', 'Admin PLT Mikro-Hidro', 'Pantau sensor ESP32, laporan berkala 5 menit, dan aktivitas Voxxy AI dalam satu tampilan.', 'Ringkasan'],
     'laporan-5m': ['Laporan', 'Per 5 Menit', 'Pilih paket laporan sensor tiap 5 menit yang ingin kamu ambil (unduh CSV / salin) atau abaikan.', 'Laporan 5 Menit'],
     sensor: ['Sensor', '& Grafik Langsung', 'Pembacaan langsung ESP32 dari Supabase, daya PLN/generator, indikator RPM, dan log prototipe.', 'Sensor'],
     laporan: ['Laporan', '24 Jam Terakhir', 'Ringkasan singkat kejadian hari ini: aktivitas chat AI, deteksi percakapan tidak pantas, dan log admin.', 'Laporan Harian'],
@@ -741,7 +741,7 @@
       if (!lastDailyReport) return;
       var r = lastDailyReport;
       var lines = [
-        'LAPORAN HARIAN VORTEX HYDRO (24 JAM TERAKHIR)',
+        'LAPORAN HARIAN PLT MIKRO-HIDRO (24 JAM TERAKHIR)',
         'Status: ' + String(r.status || 'aman').toUpperCase(),
         'Ringkasan: ' + (r.headline || '-'),
         '',
@@ -1212,7 +1212,7 @@
 
   function formatRep5Text(rep) {
     return [
-      'LAPORAN SENSOR VORTEX HYDRO (INTERVAL 5 MENIT)',
+      'LAPORAN SENSOR PLT MIKRO-HIDRO (INTERVAL 5 MENIT)',
       'Paket: ' + rep.label,
       'Sumber: ' + rep.sublabel + ' (' + rep.samples + ' sampel)',
       'Rata-rata Debit: ' + rep.avgDebit.toFixed(2) + ' L/s (Puncak ' + rep.peakDebit.toFixed(2) + ' L/s)',

@@ -13,12 +13,12 @@
   /* ---------- 1. Multi-Page SPA Hash Router ---------- */
   var PAGES = ['beranda', 'eksplorasi', 'tentang', 'dokumentasi', 'tentang-kami', 'dashboard'];
   var TITLES = {
-    beranda: 'Vortex Hydro — Pembangkit Listrik Mikro-Hidro Pusaran Air',
-    eksplorasi: 'Eksplorasi 3D | Vortex Hydro',
-    tentang: 'Cara Kerja Sistem | Vortex Hydro',
-    dokumentasi: 'Dokumentasi & Spesifikasi | Vortex Hydro',
-    'tentang-kami': 'Tentang Kami | Vortex Hydro',
-    dashboard: 'Dashboard | Vortex Hydro'
+    beranda: 'PLT Mikro-Hidro — Pembangkit Listrik Tenaga Mikro-Hidro',
+    eksplorasi: 'Eksplorasi 3D | PLT Mikro-Hidro',
+    tentang: 'Cara Kerja Sistem | PLT Mikro-Hidro',
+    dokumentasi: 'Dokumentasi & Spesifikasi | PLT Mikro-Hidro',
+    'tentang-kami': 'Tentang Kami | PLT Mikro-Hidro',
+    dashboard: 'Dashboard | PLT Mikro-Hidro'
   };
   var hdr = $('hdr');
   var lgn = $('lgn'), lgnLens = $('lgn-lens'), prevLensRect = null, lensAnim = null;
@@ -1075,7 +1075,7 @@
     var ARCHIVE = {
       journey: {
         tag: '01 / REKAP DOKUMENTASI · 16:9',
-        title: 'Perjalanan Kami — Dokumenter Vortex Hydro',
+        title: 'Perjalanan Kami — Dokumenter PLT Mikro-Hidro',
         badge: 'REKAP DOKUMENTER · PROYEK LAB',
         photos: ['media/images/hero-turbine.jpg'],
         desc: 'Rekaman lengkap perjalanan tim Fakultas Vokasi Universitas Negeri Malang dalam merancang, memfabrikasi, dan menguji prototipe pembangkit listrik mikro-hidro pusaran air sirkulasi tertutup di atas rangka 2,0 × 0,8 m.',

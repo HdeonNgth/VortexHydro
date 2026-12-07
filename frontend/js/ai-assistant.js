@@ -381,14 +381,14 @@ window.VX_AI_CONFIG = {
 
   function welcome() {
     log.innerHTML = '<div class="vai__empty"><span class="vai__badge">' + VOXXY_MINI + '</span><h3>Halo! Aku Voxxy 😊</h3>' +
-      '<p>Asisten pintar untuk proyek mikro-hidro Vortex Hydro UM 😄 Tanyakan apa saja soal cara kerja, komponen, atau alirannya! <span class="vai__pet-hint">Psst, sentuh Voxxy yang lagi tiduran di atas~</span></p>' +
+      '<p>Asisten pintar untuk proyek PLT Mikro-Hidro UM 😄 Tanyakan apa saja soal cara kerja, komponen, atau alirannya! <span class="vai__pet-hint">Psst, sentuh Voxxy yang lagi tiduran di atas~</span></p>' +
       '<div class="vai__sug"></div></div>';
     var box = log.querySelector('.vai__sug');
     [
-      '😊 Bagaimana alur kerja Vortex Hydro secara singkat?',
-      '🤔 Apa fungsi transmisi pulley 1:4 di zona kering?',
-      '😮 Mengapa turbin pusaran cocok untuk head rendah?',
-      '😄 Apa saja komponen utama prototipe Vortex Hydro?'
+      '😊 Bagaimana alur kerja PLT Mikro-Hidro secara singkat?',
+      '🤔 Apa fungsi transmisi pulley di zona kering?',
+      '😮 Mengapa PLT Mikro-Hidro cocok untuk aliran rendah?',
+      '😄 Apa saja komponen utama prototipe PLT Mikro-Hidro?'
     ].forEach(function (q) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = q;
       b.addEventListener('click', function () { submit(q); }); box.appendChild(b);
