@@ -1,0 +1,15 @@
+{
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "vortex-hydro.vercel.app"
+        }
+      ],
+      "destination": "https://plt-mikro-hidro.vercel.app/:path*",
+      "permanent": true
+    }
+  ]
+}
