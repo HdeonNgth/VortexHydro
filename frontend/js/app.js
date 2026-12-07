@@ -1077,19 +1077,36 @@
         tag: '01 / REKAP DOKUMENTASI · 16:9',
         title: 'Perjalanan Kami — Dokumenter PLT Mikro-Hidro',
         badge: 'REKAP DOKUMENTER · PROYEK LAB',
-        photos: ['media/images/hero-turbine.jpg'],
-        desc: 'Rekaman lengkap perjalanan tim Fakultas Vokasi Universitas Negeri Malang dalam merancang, memfabrikasi, dan menguji prototipe pembangkit listrik mikro-hidro pusaran air sirkulasi tertutup di atas rangka 2,0 × 0,8 m.',
-        chips: ['Rangka 2,0 × 0,8 m', 'Kincir 6 Sudu Ø 330 mm', 'Transmisi 1:4', 'Generator DC XD 3240'],
+        photos: [
+          'media/images/documentation/experiments/exp-uji-putaran-pulley.jpg',
+          { type: 'video', src: 'media/images/documentation/experiments/uji-transmisi-generator.mp4', poster: 'media/images/documentation/experiments/exp-uji-putaran-pulley.jpg', label: 'Uji Transmisi Pulley & Generator DC' },
+          { type: 'video', src: 'media/images/documentation/experiments/uji-putaran-turbin.mp4', poster: 'media/images/components/comp-wheel.jpg?v=3', label: 'Uji Putaran Turbin Kincir Air' }
+        ],
+        desc: 'Rekaman perjalanan tim Fakultas Vokasi Universitas Negeri Malang dalam merancang, memfabrikasi, dan menguji prototipe pembangkit listrik tenaga mikro-hidro sirkulasi tertutup skala laboratorium.',
+        chips: ['Turbin Kincir Air', 'Saluran Akrilik', 'Transmisi Pulley', 'Generator DC XD-3240'],
         goHref: '#tentang',
-        goLabel: 'Lihat Diagram Cara Kerja →'
+        goLabel: 'Lihat Cara Kerja Sistem →'
       },
       process: {
-        tag: '02 / DI BALIK PROSES · 1:1',
-        title: 'Di Balik Setiap Karya — Film Proses',
-        badge: 'PROSES KOLABORASI · 7 DIVISI',
-        photos: ['media/images/team-group.jpg'],
-        desc: 'Di balik setiap pengujian prototipe terdapat kolaborasi lintas divisi: mulai dari pemodelan CAD/CFD dan hidrodinamika, perakitan mekanikal, instalasi kelistrikan zona kering, hingga pengembangan web dan AI.',
-        chips: ['ANSYS Fluent', 'AutoCAD', 'MATLAB', 'VS Code', 'Uji Lab UM'],
+        tag: '02 / DI BALIK PROSES · VIDEO & FOTO UJI COBA',
+        title: 'Di Balik Setiap Karya — Film Proses Prototipe',
+        badge: 'DOKUMENTASI PENGUJIAN NYATA',
+        photos: [
+          { type: 'video', src: 'media/images/documentation/experiments/uji-transmisi-generator.mp4', poster: 'media/images/documentation/experiments/exp-uji-putaran-pulley.jpg', label: 'Uji Transmisi Pulley, V-Belt & Generator DC' },
+          { type: 'video', src: 'media/images/documentation/experiments/uji-putaran-turbin.mp4', poster: 'media/images/components/comp-wheel.jpg?v=3', label: 'Uji Putaran Turbin di Saluran Akrilik' },
+          { type: 'video', src: 'media/images/documentation/experiments/uji-aliran-kincir.mp4', poster: 'media/images/documentation/experiments/exp-evaluasi-saluran.jpg', label: 'Penyetelan Aliran Masuk & Tumbukan Air' },
+          { type: 'video', src: 'media/images/documentation/experiments/perakitan-bearing-poros.mp4', poster: 'media/images/documentation/experiments/exp-penyetelan-bearing.jpg', label: 'Perakitan Bantalan Bearing & Poros Utama' },
+          { type: 'video', src: 'media/images/documentation/experiments/perakitan-sudu-turbin.mp4', poster: 'media/images/documentation/experiments/exp-kalibrasi-sumbu.jpg', label: 'Perakitan Sudu Turbin Cetak 3D' },
+          { type: 'video', src: 'media/images/documentation/experiments/pengeboran-akrilik.mp4', poster: 'media/images/documentation/experiments/exp-bor-akrilik.jpg', label: 'Pengeboran Presisi Dinding Akrilik' },
+          'media/images/documentation/experiments/exp-uji-putaran-pulley.jpg',
+          'media/images/documentation/experiments/exp-penyetelan-bearing.jpg',
+          'media/images/documentation/experiments/exp-kalibrasi-sumbu.jpg',
+          'media/images/documentation/experiments/exp-bor-akrilik.jpg',
+          'media/images/documentation/experiments/exp-evaluasi-saluran.jpg',
+          'media/images/team-group.jpg'
+        ],
+        desc: 'Kumpulan rekaman asli dan foto di balik proses fabrikasi hingga uji coba prototipe PLT Mikro-Hidro: mulai dari pemotongan rangka besi hollow, pengeboran saluran akrilik, perakitan bantalan poros, hingga pengujian putaran kincir yang menggerakkan transmisi pulley dan generator DC.',
+        chips: ['6 Video Uji Coba', '6 Foto Proses', 'Fabrikasi Rangka', 'Uji Transmisi & Turbin'],
         goHref: '#tentang-kami',
         goLabel: 'Kenali Tim Kepemimpinan →'
       },
@@ -1104,7 +1121,7 @@
           'media/images/documentation/Pengurus%20inti/IMG-20261104-WA0087.jpg',
           'media/images/documentation/Pengurus%20inti/IMG-20261104-WA0106.jpg'
         ],
-        desc: 'Menyelaraskan jadwal kerja seluruh divisi teknis, administrasi proyek kelas Mekanika Fluida, serta pengelolaan anggaran dan kesiapan presentasi prototipe Vortex Hydro.',
+        desc: 'Menyelaraskan jadwal kerja seluruh divisi teknis, administrasi proyek kelas Mekanika Fluida, serta pengelolaan anggaran dan kesiapan presentasi prototipe PLT Mikro-Hidro.',
         chips: ['Koordinasi Lintas Divisi', 'Administrasi', 'Anggaran & Jadwal'],
         divId: 'pengurus'
       },
@@ -1134,8 +1151,8 @@
           'media/images/documentation/Software/IMG-20261117-WA0052.jpg',
           'media/images/documentation/Software/IMG_5705.png'
         ],
-        desc: 'Merancang antarmuka website interaktif Vortex Hydro, visualisasi eksplorasi 3D, diagram penampang animasi, Dashboard Admin telemetri, serta integrasi asisten cerdas Vortex Hydro AI.',
-        chips: ['VS Code', 'Eksplorasi 3D WebGL', 'Dashboard Simulasi', 'Vortex Hydro AI'],
+        desc: 'Merancang antarmuka website interaktif PLT Mikro-Hidro, visualisasi eksplorasi 3D, diagram cara kerja interaktif, Dashboard Admin telemetri ESP32, serta integrasi asisten cerdas AI.',
+        chips: ['VS Code', 'Eksplorasi 3D WebGL', 'Dashboard Telemetri', 'Asisten AI'],
         divId: 'software'
       },
       electrical: {
@@ -1144,28 +1161,38 @@
         badge: 'PEMBANGKITAN DC & BEBAN LED',
         photos: [
           'media/images/documentation/Electrical/Elektrikal.jpg',
+          { type: 'video', src: 'media/images/documentation/experiments/uji-transmisi-generator.mp4', poster: 'media/images/documentation/experiments/exp-uji-putaran-pulley.jpg', label: 'Uji Transmisi & Generator DC XD-3240' },
+          'media/images/documentation/experiments/exp-uji-putaran-pulley.jpg',
           'media/images/documentation/Electrical/IMG-20261105-WA0176.jpg',
           'media/images/documentation/Electrical/IMG-20261109-WA0212.jpg',
           'media/images/documentation/Electrical/IMG-20261113-WA0247(1).jpg',
           'media/images/documentation/Electrical/IMG-20261113-WA0339.jpg'
         ],
-        desc: 'Merakit sistem kelistrikan pada zona kering: Generator DC XD 3240, pengontrol pengisian baterai 12 V, rangkaian beban 2× lampu LED 12 V / 5 W (total 10 W), serta pengujian output tegangan.',
-        chips: ['Generator DC XD 3240', 'Baterai 12 V', '2× LED 5 W (10 W)'],
+        desc: 'Merakit dan menguji sistem kelistrikan pada zona kering: Generator DC XD-3240, pengontrol pengisian baterai, rangkaian beban Lampu LED Philips MyCare, serta pengujian tegangan keluaran secara langsung.',
+        chips: ['Generator DC XD-3240', 'Pengontrol Baterai', 'Lampu LED Philips MyCare'],
         divId: 'electrical'
       },
       mekanikal: {
         tag: '05 / ARSIP DIVISI',
         title: 'Divisi Mekanikal',
-        badge: 'FABRIKASI & TRANSMISI 1:4',
+        badge: 'FABRIKASI & UJI PUTARAN TURBIN',
         photos: [
           'media/images/documentation/Mekanikal/Mekanikal.jpg',
+          { type: 'video', src: 'media/images/documentation/experiments/uji-putaran-turbin.mp4', poster: 'media/images/components/comp-wheel.jpg?v=3', label: 'Uji Putaran Turbin Kincir Air' },
+          { type: 'video', src: 'media/images/documentation/experiments/perakitan-bearing-poros.mp4', poster: 'media/images/documentation/experiments/exp-penyetelan-bearing.jpg', label: 'Perakitan Bearing & Poros Utama' },
+          { type: 'video', src: 'media/images/documentation/experiments/perakitan-sudu-turbin.mp4', poster: 'media/images/documentation/experiments/exp-kalibrasi-sumbu.jpg', label: 'Perakitan Sudu Turbin 3D-Print' },
+          'media/images/documentation/experiments/exp-penyetelan-bearing.jpg',
+          'media/images/documentation/experiments/exp-kalibrasi-sumbu.jpg',
+          'media/images/documentation/experiments/exp-bor-akrilik.jpg',
+          'media/images/documentation/experiments/exp-fabrikasi-hollow.jpg',
+          'media/images/documentation/experiments/exp-fabrikasi-alas.jpg',
           'media/images/documentation/Mekanikal/IMG-20261027-WA0315.jpg',
           'media/images/documentation/Mekanikal/IMG-20261027-WA0359.jpg',
           'media/images/documentation/Mekanikal/IMG-20261106-WA0156.jpg',
           'media/images/documentation/Mekanikal/IMG-20261116-WA0122.jpg'
         ],
-        desc: 'Mengerjakan fabrikasi rangka utama, perakitan saluran akrilik miring, kincir air 6 sudu pada poros stainless steel Ø 30 mm, serta transmisi pulley & V-belt step-up 1:4 (Ø 270 → Ø 67,5 mm).',
-        chips: ['Kincir 6 Sudu', 'Poros Ø 30 mm', 'Pulley Step-Up 1:4'],
+        desc: 'Mengerjakan fabrikasi rangka dudukan besi hollow, pengeboran presisi saluran akrilik, perakitan turbin kincir air cetak 3D pada poros stainless steel dan bantalan pillow-block, serta transmisi pulley dan V-belt.',
+        chips: ['Turbin Kincir Air', 'Saluran Akrilik', 'Transmisi Pulley & V-Belt'],
         divId: 'mekanikal'
       },
       perlengkapan: {
@@ -1174,13 +1201,15 @@
         badge: 'SIRKULASI POMPA & LOGISTIK',
         photos: [
           'media/images/documentation/Perlengkapan/Perlengkapan.jpg',
+          { type: 'video', src: 'media/images/documentation/experiments/uji-aliran-kincir.mp4', poster: 'media/images/documentation/experiments/exp-evaluasi-saluran.jpg', label: 'Uji Aliran Masuk & Pipa Sirkulasi' },
+          'media/images/documentation/experiments/exp-evaluasi-saluran.jpg',
           'media/images/documentation/Perlengkapan/IMG-20261101-WA0077.jpg',
           'media/images/documentation/Perlengkapan/IMG-20261109-WA0051.jpg',
           'media/images/documentation/Perlengkapan/IMG-20261116-WA0126.jpg',
           'media/images/documentation/Perlengkapan/motion_photo_2897976322469664644.jpg'
         ],
-        desc: 'Mengelola pengadaan komponen teknis dan kesiapan sirkulasi hidrolik: pompa celup 100 W, ember penampung 60 liter, perpipaan Ø 45 mm + flow meter, dan logistik uji lab.',
-        chips: ['Pompa Sirkulasi 100 W', 'Ember 60 Liter', 'Pipa Ø 45 mm & Flow Meter'],
+        desc: 'Mengelola pengadaan komponen teknis dan kesiapan sirkulasi hidrolik: Pompa Air Shimizu PS-135 E, tangki penampung air, pipa sirkulasi PVC dengan flow meter, serta logistik uji prototipe.',
+        chips: ['Pompa Shimizu PS-135 E', 'Pipa Sirkulasi PVC', 'Logistik Uji Lab'],
         divId: 'perlengkapan'
       },
       pdd: {
@@ -1194,7 +1223,7 @@
           'media/images/documentation/Pdd/IMG_5708.png',
           'media/images/documentation/Pdd/IMG_5709.png'
         ],
-        desc: 'Mendokumentasikan seluruh momen perakitan hingga pengujian laboratorium dalam bentuk foto, video dokumenter, identitas visual, dan publikasi media sosial @Vortexa.Team.',
+        desc: 'Mendokumentasikan seluruh momen perakitan hingga pengujian prototipe dalam bentuk foto, video dokumenter, identitas visual, dan publikasi media sosial @Vortexa.Team.',
         chips: ['Dokumentasi Foto/Video', 'Desain Visual', 'Publikasi @Vortexa.Team'],
         divId: 'pdd'
       }
@@ -1202,17 +1231,38 @@
 
     var curItem = null, curPhotoIdx = 0;
 
+    function normMedia(entry) {
+      if (typeof entry === 'string') return { type: 'image', src: entry, poster: entry, label: '' };
+      return {
+        type: entry.type || 'image',
+        src: entry.src,
+        poster: entry.poster || entry.src,
+        label: entry.label || ''
+      };
+    }
+
+    function stopModalVideo() {
+      var v = media && media.querySelector('video');
+      if (v) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} }
+    }
+
     function renderDocPhoto(idx) {
       if (!curItem || !curItem.photos || !curItem.photos.length) return;
+      stopModalVideo();
       var total = curItem.photos.length;
       curPhotoIdx = ((idx % total) + total) % total;
-      var src = curItem.photos[curPhotoIdx];
-      var html = '<img src="' + src + '" alt="' + curItem.title + ' (' + (curPhotoIdx + 1) + '/' + total + ')">'
-        + '<span class="doc-mod__badge">' + curItem.badge + '</span>';
+      var m = normMedia(curItem.photos[curPhotoIdx]);
+      var badgeText = m.label ? m.label.toUpperCase() : curItem.badge;
+      var isVid = m.type === 'video';
+      media.classList.toggle('is-video', isVid);
+      var html = isVid
+        ? '<video src="' + m.src + '" poster="' + m.poster + '" controls autoplay playsinline preload="metadata" aria-label="' + (m.label || curItem.title) + '"></video>'
+        : '<img src="' + m.src + '" alt="' + curItem.title + ' (' + (curPhotoIdx + 1) + '/' + total + ')">';
+      html += '<span class="doc-mod__badge">' + (isVid ? '▶ ' : '') + badgeText + '</span>';
       if (total > 1) {
         html += '<span class="doc-mod__count">' + (curPhotoIdx + 1) + ' / ' + total + '</span>'
-          + '<button type="button" class="doc-mod__nav doc-mod__nav--prev" data-doc-step="-1" aria-label="Foto sebelumnya">‹</button>'
-          + '<button type="button" class="doc-mod__nav doc-mod__nav--next" data-doc-step="1" aria-label="Foto berikutnya">›</button>';
+          + '<button type="button" class="doc-mod__nav doc-mod__nav--prev" data-doc-step="-1" aria-label="Media sebelumnya">‹</button>'
+          + '<button type="button" class="doc-mod__nav doc-mod__nav--next" data-doc-step="1" aria-label="Media berikutnya">›</button>';
       }
       media.innerHTML = html;
 
@@ -1220,8 +1270,11 @@
         if (total > 1) {
           thumbsEl.hidden = false;
           thumbsEl.innerHTML = curItem.photos.map(function (p, i) {
-            return '<button type="button" class="doc-mod__thumb' + (i === curPhotoIdx ? ' is-active' : '') + '" data-doc-idx="' + i + '" aria-label="Lihat foto ' + (i + 1) + '">'
-              + '<img src="' + p + '" alt="" loading="lazy" decoding="async">'
+            var item = normMedia(p);
+            var vidThumb = item.type === 'video';
+            return '<button type="button" class="doc-mod__thumb' + (vidThumb ? ' doc-mod__thumb--vid' : '') + (i === curPhotoIdx ? ' is-active' : '') + '" data-doc-idx="' + i + '" aria-label="Lihat ' + (vidThumb ? 'video ' : 'foto ') + (i + 1) + (item.label ? ': ' + item.label : '') + '">'
+              + '<img src="' + item.poster + '" alt="" loading="lazy" decoding="async">'
+              + (vidThumb ? '<span class="doc-mod__thumb-play" aria-hidden="true">▶</span>' : '')
               + '</button>';
           }).join('');
         } else {
@@ -1233,6 +1286,7 @@
 
     function closeDoc() {
       if (ov.hidden) return;
+      stopModalVideo();
       ov.hidden = true;
       curItem = null;
       document.body.style.overflow = '';
