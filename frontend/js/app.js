@@ -1402,7 +1402,7 @@
 
     function getAdminJwt() {
       try {
-        var raw = localStorage.getItem('vx_supa_session_v1');
+        var raw = sessionStorage.getItem('vx_admin_monitor_session');
         if (raw) {
           var s = JSON.parse(raw);
           if (s && s.access_token) return s.access_token;
@@ -1412,7 +1412,7 @@
     }
 
     function isAdminNow() {
-      return document.documentElement.dataset.authRole === 'admin' || !!getAdminJwt();
+      return document.body.classList.contains('is-admin') && !!getAdminJwt();
     }
 
     function goSlide(n) {
@@ -1579,7 +1579,10 @@
     });
 
     if (upToggle && upForm) {
-      upToggle.addEventListener('click', function () { upForm.hidden = !upForm.hidden; });
+      upToggle.addEventListener('click', function () {
+        if (!isAdminNow()) return;
+        upForm.hidden = !upForm.hidden;
+      });
     }
     if (upCancel && upForm) {
       upCancel.addEventListener('click', function () { upForm.hidden = true; });
@@ -1588,8 +1591,8 @@
       upForm.addEventListener('submit', function (e) {
         e.preventDefault();
         var jwt = getAdminJwt();
-        if (!jwt) {
-          if (upMsg) { upMsg.textContent = 'Login sebagai Admin terlebih dahulu untuk mengunggah foto.'; upMsg.className = 'eval-up__msg is-err'; }
+        if (!isAdminNow() || !jwt) {
+          if (upMsg) { upMsg.textContent = 'Akses ditolak. Hanya Admin yang dapat mengunggah foto penilaian.'; upMsg.className = 'eval-up__msg is-err'; }
           return;
         }
         var file = upFile && upFile.files && upFile.files[0];
@@ -1629,6 +1632,11 @@
           .finally(function () { if (upSub) upSub.disabled = false; });
       });
     }
+
+    window.addEventListener('vx:authchange', function () {
+      if (!isAdminNow() && upForm) upForm.hidden = true;
+      renderSlides();
+    });
 
     renderSlides();
     loadEvalPhotos();
