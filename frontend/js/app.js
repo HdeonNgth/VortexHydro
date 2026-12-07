@@ -1375,7 +1375,7 @@
         short: 'Kincir Air 6 Sudu',
         tag: 'KOMPONEN 02 · TURBIN UTAMA',
         title: 'Kincir Air 6 Sudu Melengkung',
-        img: 'media/images/components/comp-wheel.jpg',
+        img: 'media/images/components/comp-wheel.jpg?v=3',
         desc: 'Rotor turbin berwarna biru dengan 6 bilah sudu melengkung yang terpasang rapi di dalam saluran miring.',
         func: 'Menangkap dorongan aliran air yang meluncur di saluran dan mengubahnya menjadi gerak putar pada poros utama.',
         extra: [

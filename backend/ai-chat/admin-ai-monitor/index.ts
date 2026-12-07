@@ -6,7 +6,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ALLOWED = (Deno.env.get("ALLOWED_ORIGINS") ??
-  "https://vortex-hydro.vercel.app,https://vortex-hydro-hdeonngth.vercel.app,https://hdeonngth.github.io,http://localhost:8000,http://localhost:3000,http://127.0.0.1:8000")
+  "https://plt-mikro-hidro.vercel.app,https://vortex-hydro.vercel.app,https://vortex-hydro-hdeonngth.vercel.app,https://hdeonngth.github.io,http://localhost:8000,http://localhost:3000,http://127.0.0.1:8000")
   .split(",").map((s) => s.trim()).filter(Boolean);
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
