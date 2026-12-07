@@ -1412,83 +1412,97 @@
     }
     var THREE = window.THREE;
 
-    /* 5 Pure Prototype Objects — Concise Indonesian, Zero Math Formulas */
+    /* 6 Pure Prototype Objects — Matching Official CAD Blueprint (Designed by Lutfi, 17/11/2026) */
     var OBJECT_DATA = {
       chute: {
         short: 'Saluran Akrilik',
         tag: 'KOMPONEN 01 · SALURAN UTAMA',
-        title: 'Saluran Akrilik Miring',
+        title: 'Saluran Akrilik Miring & Bak Penenang',
         img: 'media/images/components/cad-prototype.png',
-        desc: 'Saluran terbuka berbahan akrilik bening dengan bak penenang hulu, bidang luncur miring, dan ruang keluar hilir.',
-        func: 'Menampung air di bagian atas lalu mengarahkan dan mempercepat luncuran air menuju sudu turbin sebelum jatuh ke tangki penampung.',
+        desc: 'Saluran terbuka berbahan akrilik bening di atas rangka meja besi hollow, dilengkapi bak penenang hulu, sekat peredam, bidang luncur miring, dan bukaan keluar hilir.',
+        func: 'Menenangkan aliran masuk dari pipa dorong di bagian hulu lalu meluncurkannya secara terarah menuju sudu turbin kincir air.',
         extra: [
           '<strong>Material:</strong> Lembaran akrilik transparan agar visualisasi aliran terlihat jelas',
-          '<strong>Bagian Hulu:</strong> Dilengkapi sekat penenang untuk meredam turbulensi awal'
+          '<strong>Penopang:</strong> Dudukan besi hollow bertingkat yang menopang bagian hulu dan bidang miring'
         ],
-        anchor: [-3.2, 3.55, 0.9],
-        view: { theta: 0.48, phi: 1.04, radius: 18.0, target: [-1.2, 2.2, 0.0] }
+        anchor: [-4.4, 3.65, 0.9],
+        view: { theta: 0.52, phi: 1.05, radius: 19.5, target: [-1.5, 1.4, 0.0] }
       },
       wheel: {
         short: 'Turbin Kincir Air',
         tag: 'KOMPONEN 02 · TURBIN UTAMA',
-        title: 'Turbin Kincir Air & Poros Stainless',
+        title: 'Turbin Kincir Air & Bantalan Pillow-Block',
         img: 'media/images/components/comp-wheel.jpg?v=3',
-        desc: 'Turbin kincir air cetak 3D berwarna biru-hitam dengan sudu melengkung yang terpasang presisi di dalam saluran akrilik.',
-        func: 'Menangkap dorongan aliran air yang meluncur di saluran dan mengubahnya menjadi gerak putar pada poros utama.',
+        desc: 'Turbin kincir air 6 sudu melengkung cetak presisi yang terpasang pada poros stainless steel dan ditopang sepasang bantalan pillow-block di sisi luar saluran.',
+        func: 'Menangkap energi kinetik aliran air di saluran miring dan mengubahnya menjadi gerak putar torsi stabil pada poros utama.',
         extra: [
-          '<strong>Konstruksi Sudu:</strong> Desain sudu melengkung cetak presisi untuk torsi optimal',
-          '<strong>Tumpuan Poros:</strong> Poros stainless steel ditopang bantalan pillow-block'
+          '<strong>Konstruksi Sudu:</strong> 6 bilah sudu melengkung cetak 3D penangkap arus',
+          '<strong>Tumpuan Poros:</strong> Poros stainless steel dengan sepasang pillow-block bearing'
         ],
-        anchor: [3.6, 2.05, 1.25],
-        view: { theta: 0.44, phi: 1.06, radius: 11.2, target: [3.8, 2.15, 0.0] }
+        anchor: [3.8, 2.25, 1.35],
+        view: { theta: 0.48, phi: 1.04, radius: 12.2, target: [3.8, 1.9, 0.0] }
       },
       pulley: {
         short: 'Pulley & V-Belt',
         tag: 'KOMPONEN 03 · TRANSMISI PUTARAN',
-        title: 'Transmisi Pulley & V-Belt',
+        title: 'Transmisi Pulley 4-Jari & V-Belt',
         img: 'media/images/components/comp-pulley.jpg?v=2',
-        desc: 'Roda pulley penggerak di sisi luar saluran yang dihubungkan sabuk V-belt menuju pulley kecil pada poros generator.',
-        func: 'Meningkatkan kecepatan putaran dari poros turbin agar generator DC bekerja pada rentang putaran optimal.',
+        desc: 'Roda pulley penggerak berjari empat di sisi luar saluran yang dihubungkan sabuk V-belt menuju pulley kecil pada poros generator di zona kering.',
+        func: 'Meningkatkan kecepatan putaran poros kincir sehingga generator DC bekerja optimal pada rentang putaran efektifnya.',
         extra: [
-          '<strong>Sistem Transmisi:</strong> Pulley peningkat putaran dengan sabuk V-belt di zona kering',
-          '<strong>Keunggulan:</strong> Memisahkan komponen listrik dari percikan air saluran'
+          '<strong>Sistem Transmisi:</strong> Pulley peningkat putaran dengan sabuk V-belt tahan slip',
+          '<strong>Keunggulan:</strong> Memisahkan komponen kelistrikan secara aman dari percikan air'
         ],
-        anchor: [3.9, 3.55, -2.32],
-        view: { theta: 2.38, phi: 1.12, radius: 12.0, target: [5.7, 1.85, -2.2] }
+        anchor: [5.4, 2.55, -2.38],
+        view: { theta: 2.38, phi: 1.08, radius: 13.0, target: [6.0, 1.6, -2.0] }
       },
       generator: {
         short: 'Generator DC',
         tag: 'KOMPONEN 04 · PEMBANGKIT LISTRIK',
         title: 'Generator DC XD-3240',
         img: 'media/images/components/comp-generator.jpg?v=2',
-        desc: 'Unit generator magnet permanen arus searah (DC) berukuran ringkas yang ditempatkan aman di zona kering.',
+        desc: 'Unit generator magnet permanen arus searah (DC) yang terpasang kokoh pada dudukan zona kering di ujung hilir rangka meja utama.',
         func: 'Mengubah putaran mekanis dari transmisi pulley menjadi listrik arus searah (DC) untuk pengisian baterai dan Lampu LED Philips MyCare.',
         extra: [
           '<strong>Tipe Unit:</strong> Permanent Magnet Generator DC XD-3240',
-          '<strong>Penempatan:</strong> Zona kering di ujung hilir saluran'
+          '<strong>Penempatan:</strong> Zona kering pada dek atas rangka besi di ujung hilir'
         ],
-        anchor: [8.85, 1.45, -1.25],
-        view: { theta: 1.85, phi: 1.10, radius: 9.8, target: [8.5, 1.35, -1.4] }
+        anchor: [9.0, 1.35, -1.45],
+        view: { theta: 1.92, phi: 1.08, radius: 11.2, target: [8.6, 0.9, -1.4] }
       },
       tank: {
-        short: 'Penampung & Pompa',
+        short: 'Tangki Bawah',
         tag: 'KOMPONEN 05 · PENAMPUNG SIRKULASI',
-        title: 'Tangki Penampung & Pompa Shimizu PS-135 E',
-        img: 'media/images/components/comp-pump.jpg?v=2',
-        desc: 'Tangki penampung di bawah bukaan keluar saluran yang terhubung dengan Pompa Air Shimizu PS-135 E.',
-        func: 'Menampung air dari hilir saluran lalu memompanya kembali ke bak atas melalui pipa PVC agar siklus aliran tertutup terus berjalan.',
+        title: 'Tangki Penampung Air Bawah',
+        img: 'media/images/documentation/experiments/exp-evaluasi-saluran.jpg',
+        desc: 'Tangki silinder penampung air yang diletakkan di dek bawah rangka besi tepat di bawah bukaan keluar saluran akrilik.',
+        func: 'Menampung seluruh air yang jatuh dari hilir saluran agar siap disedot kembali oleh pompa dalam siklus tertutup.',
         extra: [
-          '<strong>Pompa Sirkulasi:</strong> Pompa Air Shimizu PS-135 E untuk aliran kontinu',
-          '<strong>Posisi:</strong> Tepat di bawah bukaan keluar saluran hilir'
+          '<strong>Posisi:</strong> Dek bawah sisi hilir, tepat di bawah bukaan keluar saluran',
+          '<strong>Sistem:</strong> Sirkulasi air tertutup tanpa membuang air saat pengujian'
         ],
-        anchor: [7.35, -2.05, 1.42],
-        view: { theta: 0.62, phi: 1.18, radius: 13.5, target: [7.1, -1.8, 0.0] }
+        anchor: [7.65, -2.85, 1.85],
+        view: { theta: 0.65, phi: 1.16, radius: 15.0, target: [7.2, -2.8, 0.0] }
+      },
+      pump: {
+        short: 'Pompa & Pipa',
+        tag: 'KOMPONEN 06 · SIRKULASI HIDROLIK',
+        title: 'Pompa Shimizu PS-135 E & Pipa Sirkulasi PVC',
+        img: 'media/images/components/comp-pump.jpg?v=2',
+        desc: 'Pompa sirkulasi di dek bawah lengkap dengan pipa hisap dari tangki, pipa dorong sepanjang rangka bawah, pipa naik vertikal ber-flow meter, hingga nosel masuk di bak hulu.',
+        func: 'Menyedot air dari tangki bawah lalu mendorongnya naik kembali ke bak penenang atas sehingga aliran air mengalir kontinu selama simulasi.',
+        extra: [
+          '<strong>Unit Pompa:</strong> Pompa Air Shimizu PS-135 E di dek bawah rangka',
+          '<strong>Jalur Perpipaan:</strong> Pipa PVC sirkulasi tertutup lengkap dengan sensor flow meter'
+        ],
+        anchor: [3.45, -4.35, 1.15],
+        view: { theta: 0.56, phi: 1.18, radius: 16.5, target: [-1.2, -2.5, 0.0] }
       }
     };
 
-    var DEFAULT_VIEW = { theta: 0.60, phi: 1.06, radius: 22.0, target: [0.6, 0.45, 0.0] };
-    var PAN_MIN = new THREE.Vector3(-9.5, -4.5, -5.0);
-    var PAN_MAX = new THREE.Vector3(10.5, 5.5, 5.0);
+    var DEFAULT_VIEW = { theta: 0.62, phi: 1.08, radius: 26.5, target: [0.6, -1.1, 0.0] };
+    var PAN_MIN = new THREE.Vector3(-11.0, -6.5, -6.0);
+    var PAN_MAX = new THREE.Vector3(11.5, 6.0, 6.0);
 
     /* UI Elements */
     var panel = $('vx3d-panel');
@@ -1512,7 +1526,7 @@
     /* Three.js Scene & Renderer with WebGL Error Guard */
     var scene = new THREE.Scene();
     scene.background = null;
-    var camera = new THREE.PerspectiveCamera(39, 16 / 9, 0.1, 160);
+    var camera = new THREE.PerspectiveCamera(38, 16 / 9, 0.1, 180);
     var renderer;
     try {
       renderer = new THREE.WebGLRenderer({
@@ -1528,15 +1542,19 @@
     renderer.setClearColor(0x000000, 0);
     renderer.setPixelRatio(Math.min(1.75, window.devicePixelRatio || 1));
 
-    /* Clean Studio Lighting (Light & Dark Theme Balanced) */
-    scene.add(new THREE.HemisphereLight(0xeef8ff, 0x1e3a5f, 1.1));
+    /* Studio 3-Point CAD Lighting (Crisp Metallic Highlights in Light & Dark Mode) */
+    scene.add(new THREE.HemisphereLight(0xf4faff, 0x1e293b, 1.15));
 
-    var keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
-    keyLight.position.set(12, 22, 16);
+    var keyLight = new THREE.DirectionalLight(0xffffff, 1.25);
+    keyLight.position.set(14, 24, 18);
     scene.add(keyLight);
 
-    var backRimLight = new THREE.DirectionalLight(0x38bdf8, 0.72);
-    backRimLight.position.set(-14, 10, -14);
+    var fillLight = new THREE.DirectionalLight(0xbae6fd, 0.55);
+    fillLight.position.set(-16, 12, 12);
+    scene.add(fillLight);
+
+    var backRimLight = new THREE.DirectionalLight(0x38bdf8, 0.78);
+    backRimLight.position.set(-12, 10, -16);
     scene.add(backRimLight);
 
     /* Registry for Raycasting & Emissive Highlighting */
@@ -1562,11 +1580,11 @@
     }
 
     function addEdges(mesh, color, opacity) {
-      var edges = new THREE.EdgesGeometry(mesh.geometry, 15);
+      var edges = new THREE.EdgesGeometry(mesh.geometry, 18);
       var lineMat = new THREE.LineBasicMaterial({
         color: color || 0x0284c7,
         transparent: true,
-        opacity: opacity == null ? 0.72 : opacity
+        opacity: opacity == null ? 0.65 : opacity
       });
       mesh.add(new THREE.LineSegments(edges, lineMat));
     }
@@ -1580,69 +1598,167 @@
       if (ry) mesh.rotation.y = ry;
       if (rz) mesh.rotation.z = rz;
       group.add(mesh);
-      registerMesh(mesh, key);
+      if (key) registerMesh(mesh, key);
       return mesh;
     }
 
-    /* Materials */
+    function addPipeSegment(group, key, p1, p2, r, mat) {
+      var v1 = new THREE.Vector3(p1[0], p1[1], p1[2]);
+      var v2 = new THREE.Vector3(p2[0], p2[1], p2[2]);
+      var dir = new THREE.Vector3().subVectors(v2, v1);
+      var len = dir.length();
+      if (len < 0.001) return null;
+      var mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 16), mat.clone());
+      mesh.position.copy(v1).add(v2).multiplyScalar(0.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      group.add(mesh);
+      if (key) registerMesh(mesh, key);
+      return mesh;
+    }
+
+    function addPipeElbow(group, key, pt, r, mat) {
+      var mesh = new THREE.Mesh(new THREE.SphereGeometry(r * 1.18, 14, 14), mat.clone());
+      mesh.position.set(pt[0], pt[1], pt[2]);
+      group.add(mesh);
+      if (key) registerMesh(mesh, key);
+      return mesh;
+    }
+
+    /* Engineering Materials (Faithful to Lutfi's CAD Blueprint + Real Hardware) */
+    var matFrameSteel = new THREE.MeshStandardMaterial({ color: 0x3b424c, metalness: 0.62, roughness: 0.38 });
+    var matDeckPlate  = new THREE.MeshStandardMaterial({ color: 0x525b66, metalness: 0.50, roughness: 0.46 });
+    var matFootPad    = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.20, roughness: 0.80 });
+    var matBearing    = new THREE.MeshStandardMaterial({ color: 0x15803d, metalness: 0.42, roughness: 0.36 });
     var matAcrylic = new THREE.MeshPhysicalMaterial({
-      color: 0xbceeff,
+      color: 0xdaf4ff,
       transparent: true,
-      opacity: 0.34,
-      roughness: 0.1,
-      metalness: 0.05,
+      opacity: 0.30,
+      roughness: 0.08,
+      metalness: 0.04,
       side: THREE.DoubleSide,
       depthWrite: false
     });
     var matAcrylicFloor = new THREE.MeshPhysicalMaterial({
-      color: 0x93dff7,
+      color: 0xb5e8fb,
       transparent: true,
-      opacity: 0.44,
-      roughness: 0.14,
+      opacity: 0.42,
+      roughness: 0.12,
       metalness: 0.05,
       side: THREE.DoubleSide
     });
     var matWater = new THREE.MeshStandardMaterial({
-      color: 0x00a8e8,
+      color: 0x0ea5e9,
       transparent: true,
-      opacity: 0.74,
-      roughness: 0.18,
+      opacity: 0.72,
+      roughness: 0.16,
       metalness: 0.08,
-      emissive: 0x004a77,
-      emissiveIntensity: 0.32
-    });
-    var matBlade = new THREE.MeshStandardMaterial({
-      color: 0x00b4d8,
-      metalness: 0.28,
-      roughness: 0.24,
-      emissive: 0x00527a,
+      emissive: 0x0369a1,
       emissiveIntensity: 0.28
     });
-    var matShaft = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 });
-    var matPulley = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.55, roughness: 0.28 });
-    var matBelt = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.15, roughness: 0.75 });
-    var matGenBody = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.72, roughness: 0.28 });
-    var matGenCap  = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.35 });
-
-    /* Green 60-Liter Bucket Materials ("warna embernya hijau, jangan terlalu lebar") */
-    var matBucketGreen = new THREE.MeshStandardMaterial({
-      color: 0x16a34a,
-      transparent: true,
-      opacity: 0.86,
-      roughness: 0.32,
-      metalness: 0.08,
-      emissive: 0x064e22,
-      emissiveIntensity: 0.18,
+    var matBlade = new THREE.MeshStandardMaterial({
+      color: 0x0ea5e9,
+      metalness: 0.22,
+      roughness: 0.26,
+      emissive: 0x025d8a,
+      emissiveIntensity: 0.24
+    });
+    var matBladeDark = new THREE.MeshStandardMaterial({
+      color: 0x1e293b,
+      metalness: 0.26,
+      roughness: 0.32
+    });
+    var matShaft   = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.88, roughness: 0.18 });
+    var matPulley  = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.64, roughness: 0.24 });
+    var matBelt    = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.15, roughness: 0.78 });
+    var matGenBody = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.74, roughness: 0.26 });
+    var matGenCap  = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.58, roughness: 0.36 });
+    var matTankMetal = new THREE.MeshStandardMaterial({
+      color: 0xcbd5e1,
+      metalness: 0.52,
+      roughness: 0.28,
       side: THREE.DoubleSide
     });
-    var matBucketRim = new THREE.MeshStandardMaterial({
-      color: 0x15803d,
-      roughness: 0.28,
-      metalness: 0.12,
-      emissive: 0x052e16,
-      emissiveIntensity: 0.15
+    var matTankRim = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.62, roughness: 0.26 });
+    var matPumpGreen = new THREE.MeshStandardMaterial({ color: 0x4ade80, metalness: 0.28, roughness: 0.36 });
+    var matPumpDark  = new THREE.MeshStandardMaterial({ color: 0x166534, metalness: 0.35, roughness: 0.42 });
+    var matPipePVC   = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.18, roughness: 0.34 });
+    var matPipeJoint = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.30, roughness: 0.36 });
+    var matFlowMeter = new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.35, roughness: 0.30 });
+
+    /* =====================================================================
+       STRUCTURAL BASE: 3-TIER HOLLOW STEEL TABLE FRAME (Matches CAD Blueprint)
+       - Footprint: X [-8.80 .. +10.20] (19.00u), Z [-3.40 .. +3.40] (6.80u)
+       - Top Deck Y = 0.00 | Mid Rail Y = -2.90 | Bottom Shelf Y = -5.45 | Floor Y = -6.20
+       ===================================================================== */
+    var gFrame = new THREE.Group();
+    scene.add(gFrame);
+
+    var fXMin = -8.80, fXMax = 10.20, fLen = fXMax - fXMin, fXMid = (fXMin + fXMax) * 0.5;
+    var fZMin = -3.40, fZMax = 3.40, fWid = fZMax - fZMin;
+    var fTube = 0.34;
+    var yTop = -0.17, yMid = -2.90, yBot = -5.45, yFloor = -6.20;
+    var legH = -yFloor;
+
+    /* 4 Corner Hollow-Steel Legs + Rubber Leveling Pads */
+    [
+      [fXMin + fTube * 0.5, fZMin + fTube * 0.5],
+      [fXMin + fTube * 0.5, fZMax - fTube * 0.5],
+      [fXMax - fTube * 0.5, fZMin + fTube * 0.5],
+      [fXMax - fTube * 0.5, fZMax - fTube * 0.5]
+    ].forEach(function (pos) {
+      var leg = addBox(gFrame, null, fTube, legH, fTube, pos[0], yFloor * 0.5, pos[1], matFrameSteel);
+      addEdges(leg, 0x1e293b, 0.55);
+      addBox(gFrame, null, fTube * 1.25, 0.12, fTube * 1.25, pos[0], yFloor - 0.06, pos[1], matFootPad);
     });
-    var matPump = new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.45, roughness: 0.28 });
+
+    /* Horizontal Perimeter Rails at Top, Mid, and Bottom Levels */
+    [yTop, yMid, yBot].forEach(function (yLvl, idx) {
+      var th = idx === 1 ? 0.26 : fTube;
+      var rFront = addBox(gFrame, null, fLen, th, th, fXMid, yLvl, fZMax - th * 0.5, matFrameSteel);
+      var rBack  = addBox(gFrame, null, fLen, th, th, fXMid, yLvl, fZMin + th * 0.5, matFrameSteel);
+      var rLeft  = addBox(gFrame, null, th, th, fWid - th * 2, fXMin + th * 0.5, yLvl, 0, matFrameSteel);
+      var rRight = addBox(gFrame, null, th, th, fWid - th * 2, fXMax - th * 0.5, yLvl, 0, matFrameSteel);
+      addEdges(rFront, 0x1e293b, 0.5);
+      addEdges(rBack, 0x1e293b, 0.5);
+      addEdges(rLeft, 0x1e293b, 0.5);
+      addEdges(rRight, 0x1e293b, 0.5);
+    });
+
+    /* Top Deck Crossbars + Left Solid Deck Plate (Open Cutout on Right Above Cylindrical Tank) */
+    [-3.50, 3.80, 5.55].forEach(function (cx) {
+      var cb = addBox(gFrame, null, 0.28, 0.28, fWid - fTube * 2, cx, yTop, 0, matFrameSteel);
+      addEdges(cb, 0x1e293b, 0.45);
+    });
+    var topPlateW = 5.55 - (fXMin + fTube);
+    var topPlate = addBox(gFrame, null, topPlateW, 0.10, fWid - fTube * 2, (fXMin + fTube + 5.55) * 0.5, -0.05, 0, matDeckPlate);
+    addEdges(topPlate, 0x334155, 0.4);
+
+    /* Right-side narrow generator mounting ledge along back rail */
+    var genLedge = addBox(gFrame, null, 4.30, 0.12, 1.45, 7.80, -0.06, -2.35, matDeckPlate);
+    addEdges(genLedge, 0x334155, 0.45);
+
+    /* Bottom Deck Solid Metal Shelf (Supports Silver Tank + Green Shimizu Pump) */
+    var botShelf = addBox(gFrame, null, fLen - fTube * 2, 0.12, fWid - fTube * 2, fXMid, yBot + 0.14, 0, matDeckPlate);
+    addEdges(botShelf, 0x334155, 0.4);
+
+    /* Elevated Pedestal Struts Supporting the Raised Acrylic Headbox (Side View Detail!) */
+    [-8.25, -3.70].forEach(function (sx) {
+      [-1.85, 1.85].forEach(function (sz) {
+        var strut = addBox(gFrame, null, 0.22, 2.35, 0.22, sx, 1.175, sz, matFrameSteel);
+        addEdges(strut, 0x1e293b, 0.55);
+      });
+      var topBrace = addBox(gFrame, null, 0.22, 0.18, 3.92, sx, 2.26, 0, matFrameSteel);
+      addEdges(topBrace, 0x1e293b, 0.5);
+    });
+
+    /* Subtle Grounded Studio Floor Ring */
+    var floorDisc = new THREE.Mesh(
+      new THREE.CircleGeometry(14.5, 48),
+      new THREE.MeshBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.07, depthWrite: false })
+    );
+    floorDisc.rotation.x = -Math.PI / 2;
+    floorDisc.position.set(0.6, yFloor - 0.13, 0);
+    scene.add(floorDisc);
 
     /* =====================================================================
        OBJECT 01: SALURAN AKRILIK MIRING (1:100 True Millimetric Scale from PDF)
@@ -1657,114 +1773,146 @@
     wallShape.lineTo(6.50, 0.50);
     wallShape.lineTo(6.50, 0.00);
     wallShape.lineTo(8.50, 0.00);
-    wallShape.lineTo(8.50, 3.00);
-    wallShape.lineTo(6.50, 3.00);
-    wallShape.lineTo(-3.50, 4.85);
-    wallShape.lineTo(-8.50, 4.85);
+    wallShape.lineTo(8.50, 2.85);
+    wallShape.lineTo(6.50, 2.85);
+    wallShape.lineTo(-3.50, 4.70);
+    wallShape.lineTo(-8.50, 4.70);
     wallShape.closePath();
 
     var wallGeom = new THREE.ExtrudeGeometry(wallShape, { depth: 0.08, bevelEnabled: false });
 
     var sideWallFront = new THREE.Mesh(wallGeom, matAcrylic.clone());
     sideWallFront.position.z = 1.92;
-    addEdges(sideWallFront, 0x0284c7, 0.8);
+    addEdges(sideWallFront, 0x0284c7, 0.72);
     gChute.add(sideWallFront);
     registerMesh(sideWallFront, 'chute');
 
     var sideWallBack = new THREE.Mesh(wallGeom, matAcrylic.clone());
     sideWallBack.position.z = -2.00;
-    addEdges(sideWallBack, 0x0284c7, 0.8);
+    addEdges(sideWallBack, 0x0284c7, 0.72);
     gChute.add(sideWallBack);
     registerMesh(sideWallBack, 'chute');
 
     var floorUpper = addBox(gChute, 'chute', 5.00, 0.08, 3.84, -6.00, 2.39, 0, matAcrylicFloor);
-    addEdges(floorUpper, 0x0284c7, 0.65);
+    addEdges(floorUpper, 0x0284c7, 0.6);
 
     var slopeAngle = -Math.atan2(1.85, 10.00);
     var floorSlope = addBox(gChute, 'chute', 10.1697, 0.08, 3.84, 1.50, 1.465, 0, matAcrylicFloor, 0, 0, slopeAngle);
-    addEdges(floorSlope, 0x0284c7, 0.65);
+    addEdges(floorSlope, 0x0284c7, 0.6);
 
-    var endWallBack = addBox(gChute, 'chute', 0.08, 2.50, 3.84, -8.46, 3.60, 0, matAcrylic);
-    addEdges(endWallBack, 0x0284c7, 0.75);
+    var endWallBack = addBox(gChute, 'chute', 0.08, 2.35, 3.84, -8.46, 3.525, 0, matAcrylic);
+    addEdges(endWallBack, 0x0284c7, 0.7);
 
-    var endWallFront = addBox(gChute, 'chute', 0.08, 3.00, 3.84, 8.46, 1.50, 0, matAcrylic);
-    addEdges(endWallFront, 0x0284c7, 0.75);
+    var endWallFront = addBox(gChute, 'chute', 0.08, 2.85, 3.84, 8.46, 1.425, 0, matAcrylic);
+    addEdges(endWallFront, 0x0284c7, 0.7);
 
     var dropStepWall = addBox(gChute, 'chute', 0.08, 0.50, 3.84, 6.50, 0.25, 0, matAcrylic);
-    addEdges(dropStepWall, 0x0284c7, 0.65);
+    addEdges(dropStepWall, 0x0284c7, 0.6);
 
-    var weirBaffle = addBox(gChute, 'chute', 0.95, 1.05, 3.84, -8.025, 4.325, 0, matAcrylicFloor);
-    addEdges(weirBaffle, 0x0284c7, 0.8);
+    /* Internal Stilling Baffle Weir Inside Headbox */
+    var weirBaffle = addBox(gChute, 'chute', 0.10, 1.45, 3.82, -7.20, 3.70, 0, matAcrylicFloor);
+    addEdges(weirBaffle, 0x0284c7, 0.75);
 
-    addBox(gChute, 'chute', 4.90, 0.24, 3.80, -6.00, 2.54, 0, matWater);
-    addBox(gChute, 'chute', 10.12, 0.22, 3.80, 1.50, 1.60, 0, matWater, 0, 0, slopeAngle);
+    /* Flowing Blue Water Volume Inside Headbox, Chute & Outlet Waterfall */
+    addBox(gChute, 'chute', 4.92, 0.34, 3.80, -6.00, 2.60, 0, matWater);
+    addBox(gChute, 'chute', 10.10, 0.22, 3.80, 1.50, 1.60, 0, matWater, 0, 0, slopeAngle);
+    var waterfallCol = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.75, 2.65, 18), matWater.clone());
+    waterfallCol.position.set(7.45, -0.70, 0);
+    gChute.add(waterfallCol);
+    registerMesh(waterfallCol, 'chute');
 
     /* =====================================================================
-       OBJECT 02: KINCIR AIR 6 SUDU MELENGKUNG (Proportionally Inside Channel)
+       OBJECT 02: TURBIN KINCIR AIR 6 SUDU + POROS + PILLOW-BLOCK BEARINGS
        ===================================================================== */
     var gWheel = createGroup('wheel');
     var rotorPivot = new THREE.Group();
     rotorPivot.position.set(3.80, 2.18, 0.0);
     gWheel.add(rotorPivot);
 
-    var mainShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 5.20, 20), matShaft.clone());
+    /* Main Stainless Steel Shaft Spanning Through Both Acrylic Walls & Pulley */
+    var mainShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 5.45, 20), matShaft.clone());
     mainShaft.rotation.x = Math.PI / 2;
+    mainShaft.position.z = -0.10;
     rotorPivot.add(mainShaft);
     registerMesh(mainShaft, 'wheel');
 
-    var rotorHub = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 3.68, 20), matPump.clone());
+    var rotorHub = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 3.66, 20), matBladeDark.clone());
     rotorHub.rotation.x = Math.PI / 2;
     rotorPivot.add(rotorHub);
     registerMesh(rotorHub, 'wheel');
 
     var bladeShape = new THREE.Shape();
-    bladeShape.moveTo(0.32, -0.04);
-    bladeShape.quadraticCurveTo(0.72, -0.02, 1.04, 0.26);
-    bladeShape.lineTo(0.99, 0.34);
-    bladeShape.quadraticCurveTo(0.68, 0.07, 0.32, 0.05);
+    bladeShape.moveTo(0.30, -0.04);
+    bladeShape.quadraticCurveTo(0.72, -0.02, 1.06, 0.27);
+    bladeShape.lineTo(1.01, 0.35);
+    bladeShape.quadraticCurveTo(0.68, 0.08, 0.30, 0.05);
     bladeShape.closePath();
 
-    var bladeGeom = new THREE.ExtrudeGeometry(bladeShape, { depth: 3.64, bevelEnabled: false });
-    bladeGeom.translate(0, 0, -1.82);
+    /* Two-Tone Real Prototype 3D-Printed Blades (Left Half Cyan-Blue, Right Half Matte Charcoal) */
+    var bladeGeomBlue = new THREE.ExtrudeGeometry(bladeShape, { depth: 1.82, bevelEnabled: false });
+    bladeGeomBlue.translate(0, 0, 0);
+    var bladeGeomDark = new THREE.ExtrudeGeometry(bladeShape, { depth: 1.82, bevelEnabled: false });
+    bladeGeomDark.translate(0, 0, -1.82);
 
     for (var bi = 0; bi < 6; bi++) {
-      var bladeMesh = new THREE.Mesh(bladeGeom, matBlade.clone());
-      bladeMesh.rotation.z = (bi * Math.PI) / 3;
-      addEdges(bladeMesh, 0x00e5ff, 0.7);
-      rotorPivot.add(bladeMesh);
-      registerMesh(bladeMesh, 'wheel');
+      var ang = (bi * Math.PI) / 3;
+      var bmBlue = new THREE.Mesh(bladeGeomBlue, matBlade.clone());
+      bmBlue.rotation.z = ang;
+      addEdges(bmBlue, 0x38bdf8, 0.65);
+      rotorPivot.add(bmBlue);
+      registerMesh(bmBlue, 'wheel');
+
+      var bmDark = new THREE.Mesh(bladeGeomDark, matBladeDark.clone());
+      bmDark.rotation.z = ang;
+      addEdges(bmDark, 0x475569, 0.55);
+      rotorPivot.add(bmDark);
+      registerMesh(bmDark, 'wheel');
     }
 
+    /* Bearing Support Stands + Green Cast-Iron Pillow-Block Bearings on Both Sides */
+    [-2.18, 2.18].forEach(function (bz) {
+      var bStand = addBox(gWheel, 'wheel', 0.56, 1.88, 0.34, 3.80, 0.94, bz, matFrameSteel);
+      addEdges(bStand, 0x1e293b, 0.5);
+      var bBase = addBox(gWheel, 'wheel', 0.86, 0.16, 0.36, 3.80, 1.94, bz, matBearing);
+      addEdges(bBase, 0x052e16, 0.6);
+      var bHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.30, 0.34, 18), matBearing.clone());
+      bHousing.rotation.x = Math.PI / 2;
+      bHousing.position.set(3.80, 2.18, bz);
+      gWheel.add(bHousing);
+      registerMesh(bHousing, 'wheel');
+    });
+
     /* =====================================================================
-       OBJECT 03: TRANSMISI PULLEY 4-JARI (Ø 270 mm) & V-BELT (1 : 4)
+       OBJECT 03: TRANSMISI PULLEY 4-JARI & V-BELT (Matches Side & Iso Views)
        ===================================================================== */
     var gPulley = createGroup('pulley');
-    var pulleyZ = -2.32;
+    var pulleyZ = -2.52;
 
     var pulley1Pivot = new THREE.Group();
     pulley1Pivot.position.set(3.80, 2.18, pulleyZ);
     gPulley.add(pulley1Pivot);
 
-    var p1Ring = new THREE.Mesh(new THREE.TorusGeometry(1.32, 0.08, 14, 36), matPulley.clone());
+    var p1Ring = new THREE.Mesh(new THREE.TorusGeometry(1.32, 0.085, 14, 36), matPulley.clone());
     pulley1Pivot.add(p1Ring);
     registerMesh(p1Ring, 'pulley');
 
-    var p1Boss = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.16, 18), matPulley.clone());
+    var p1Boss = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.18, 18), matPulley.clone());
     p1Boss.rotation.x = Math.PI / 2;
     pulley1Pivot.add(p1Boss);
     registerMesh(p1Boss, 'pulley');
 
-    var spokeH = addBox(pulley1Pivot, 'pulley', 2.52, 0.12, 0.09, 0, 0, 0, matPulley);
-    var spokeV = addBox(pulley1Pivot, 'pulley', 0.12, 2.52, 0.09, 0, 0, 0, matPulley);
-    addEdges(spokeH, 0x334155, 0.6);
-    addEdges(spokeV, 0x334155, 0.6);
+    var spokeH = addBox(pulley1Pivot, 'pulley', 2.52, 0.13, 0.09, 0, 0, 0, matPulley);
+    var spokeV = addBox(pulley1Pivot, 'pulley', 0.13, 2.52, 0.09, 0, 0, 0, matPulley);
+    addEdges(spokeH, 0x334155, 0.55);
+    addEdges(spokeV, 0x334155, 0.55);
 
-    var p2X = 8.85, p2Y = 1.35, p2R = 0.34, p1R = 1.32;
+    /* Generator Driven Pulley Mounted Cleanly Over Top Steel Deck Rail */
+    var p2X = 9.05, p2Y = 0.88, p2R = 0.34, p1R = 1.32;
     var pulley2Pivot = new THREE.Group();
     pulley2Pivot.position.set(p2X, p2Y, pulleyZ);
     gPulley.add(pulley2Pivot);
 
-    var p2Wheel = new THREE.Mesh(new THREE.CylinderGeometry(p2R, p2R, 0.16, 20), matPulley.clone());
+    var p2Wheel = new THREE.Mesh(new THREE.CylinderGeometry(p2R, p2R, 0.18, 20), matPulley.clone());
     p2Wheel.rotation.x = Math.PI / 2;
     pulley2Pivot.add(p2Wheel);
     registerMesh(p2Wheel, 'pulley');
@@ -1782,7 +1930,7 @@
     var t2TopY = p2Y + Math.sin(nTopAngle) * p2R;
     var lenTop = Math.hypot(t2TopX - t1TopX, t2TopY - t1TopY);
     var angTop = Math.atan2(t2TopY - t1TopY, t2TopX - t1TopX);
-    addBox(gPulley, 'pulley', lenTop, 0.07, 0.10, (t1TopX + t2TopX) * 0.5, (t1TopY + t2TopY) * 0.5, pulleyZ, matBelt, 0, 0, angTop);
+    addBox(gPulley, 'pulley', lenTop, 0.075, 0.11, (t1TopX + t2TopX) * 0.5, (t1TopY + t2TopY) * 0.5, pulleyZ, matBelt, 0, 0, angTop);
 
     var nBotAngle = baseAng - Math.PI / 2 + spreadAng;
     var t1BotX = 3.80 + Math.cos(nBotAngle) * p1R;
@@ -1791,91 +1939,135 @@
     var t2BotY = p2Y + Math.sin(nBotAngle) * p2R;
     var lenBot = Math.hypot(t2BotX - t1BotX, t2BotY - t1BotY);
     var angBot = Math.atan2(t2BotY - t1BotY, t2BotX - t1BotX);
-    addBox(gPulley, 'pulley', lenBot, 0.07, 0.10, (t1BotX + t2BotX) * 0.5, (t1BotY + t2BotY) * 0.5, pulleyZ, matBelt, 0, 0, angBot);
+    addBox(gPulley, 'pulley', lenBot, 0.075, 0.11, (t1BotX + t2BotX) * 0.5, (t1BotY + t2BotY) * 0.5, pulleyZ, matBelt, 0, 0, angBot);
 
     /* =====================================================================
-       OBJECT 04: COMPACT GENERATOR DC XD-3240
+       OBJECT 04: GENERATOR DC XD-3240 ON DRY-ZONE CRADLE MOUNT
        ===================================================================== */
     var gGen = createGroup('generator');
-    var genBody = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 1.10, 24), matGenBody.clone());
+    /* Solid Mounting Cradle Bolted to Top Steel Deck (Y = 0.00 -> 0.52) */
+    var genMount = addBox(gGen, 'generator', 0.96, 0.50, 1.32, p2X, 0.25, -1.62, matFrameSteel);
+    addEdges(genMount, 0x0f172a, 0.6);
+
+    var genBody = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.24, 24), matGenBody.clone());
     genBody.rotation.x = Math.PI / 2;
-    genBody.position.set(p2X, p2Y, -1.42);
-    addEdges(genBody, 0x0284c7, 0.55);
+    genBody.position.set(p2X, p2Y, -1.62);
+    addEdges(genBody, 0x334155, 0.5);
     gGen.add(genBody);
     registerMesh(genBody, 'generator');
 
-    var genCap1 = addBox(gGen, 'generator', 0.78, 0.78, 0.10, p2X, p2Y, -1.94, matGenCap);
-    var genCap2 = addBox(gGen, 'generator', 0.78, 0.78, 0.10, p2X, p2Y, -0.90, matGenCap);
-    addEdges(genCap1, 0x0f172a, 0.7);
-    addEdges(genCap2, 0x0f172a, 0.7);
+    var genCap1 = addBox(gGen, 'generator', 0.88, 0.88, 0.12, p2X, p2Y, -2.20, matGenCap);
+    var genCap2 = addBox(gGen, 'generator', 0.88, 0.88, 0.12, p2X, p2Y, -1.04, matGenCap);
+    addEdges(genCap1, 0x0f172a, 0.65);
+    addEdges(genCap2, 0x0f172a, 0.65);
 
-    var genShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.55, 14), matShaft.clone());
+    var genShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.50, 14), matShaft.clone());
     genShaft.rotation.x = Math.PI / 2;
-    genShaft.position.set(p2X, p2Y, -2.14);
+    genShaft.position.set(p2X, p2Y, -2.36);
     gGen.add(genShaft);
     registerMesh(genShaft, 'generator');
 
     /* =====================================================================
-       OBJECT 05: EMBER PENAMPUNG AIR 60 LITER HIJAU & POMPA
-       - Green bucket ("warna embernya hijau, jngn dibuat terlalu lebar")
-       - Top Radius = 1.42, Bottom Radius = 1.24, Height = 3.25 (Y: -3.60 to -0.35)
+       OBJECT 05: TANGKI PENAMPUNG AIR BAWAH (Brushed Silver Cylinder on Bottom Shelf)
        ===================================================================== */
     var gTank = createGroup('tank');
-    var tankX = 7.35, tankZ = 0.0;
-    var tankTopR = 1.42, tankBotR = 1.24, tankH = 3.25;
-    var tankBottomY = -3.60;
+    var tankX = 7.65, tankZ = 0.0;
+    var tankR = 1.82, tankH = 4.28;
+    var tankBottomY = yBot + 0.22;
     var tankCenterY = tankBottomY + tankH * 0.5;
 
-    /* Water inside Green 60L Bucket */
-    var waterH = 2.45;
+    var waterH = 3.10;
     var tankWater = new THREE.Mesh(
-      new THREE.CylinderGeometry(tankTopR - 0.10, tankBotR - 0.06, waterH, 32),
+      new THREE.CylinderGeometry(tankR - 0.10, tankR - 0.10, waterH, 36),
       matWater.clone()
     );
     tankWater.position.set(tankX, tankBottomY + waterH * 0.5 + 0.06, tankZ);
     gTank.add(tankWater);
     registerMesh(tankWater, 'tank');
 
-    /* Outer Tapered Green Bucket Body */
     var tankShell = new THREE.Mesh(
-      new THREE.CylinderGeometry(tankTopR, tankBotR, tankH, 36, 1, true),
-      matBucketGreen.clone()
+      new THREE.CylinderGeometry(tankR, tankR, tankH, 40, 1, true),
+      matTankMetal.clone()
     );
     tankShell.position.set(tankX, tankCenterY, tankZ);
-    addEdges(tankShell, 0x22c55e, 0.55);
+    addEdges(tankShell, 0x64748b, 0.45);
     gTank.add(tankShell);
     registerMesh(tankShell, 'tank');
 
-    /* Green Bucket Solid Bottom Base */
     var tankBottom = new THREE.Mesh(
-      new THREE.CylinderGeometry(tankBotR, tankBotR, 0.08, 36),
-      matBucketRim.clone()
+      new THREE.CylinderGeometry(tankR, tankR, 0.10, 40),
+      matTankRim.clone()
     );
     tankBottom.position.set(tankX, tankBottomY, tankZ);
     gTank.add(tankBottom);
     registerMesh(tankBottom, 'tank');
 
-    /* Green Bucket Top Lip & Upper Reinforcement Rib */
-    var tankRim = new THREE.Mesh(new THREE.TorusGeometry(tankTopR + 0.02, 0.075, 12, 36), matBucketRim.clone());
+    var tankRim = new THREE.Mesh(new THREE.TorusGeometry(tankR + 0.02, 0.07, 12, 40), matTankRim.clone());
     tankRim.rotation.x = Math.PI / 2;
     tankRim.position.set(tankX, tankBottomY + tankH, tankZ);
     gTank.add(tankRim);
     registerMesh(tankRim, 'tank');
 
-    var tankRib = new THREE.Mesh(new THREE.TorusGeometry(tankTopR - 0.01, 0.045, 10, 36), matBucketRim.clone());
-    tankRib.rotation.x = Math.PI / 2;
-    tankRib.position.set(tankX, tankBottomY + tankH - 0.28, tankZ);
-    gTank.add(tankRib);
-    registerMesh(tankRib, 'tank');
+    /* =====================================================================
+       OBJECT 06: POMPA SHIMIZU PS-135 E (GREEN) & FULL CLOSED-LOOP PVC PIPING
+       (Matches Lutfi's CAD Side & Isometric Views 100%)
+       ===================================================================== */
+    var gPump = createGroup('pump');
+    var pumpY = yBot + 0.22;
 
-    /* Submerged Circulation Pump inside 60L Green Bucket */
-    var pumpBody = addBox(gTank, 'tank', 0.72, 0.62, 0.62, tankX - 0.25, tankBottomY + 0.36, 0.15, matPump);
-    addEdges(pumpBody, 0x80f0ff, 0.65);
+    /* Green Pump Main Body & Motor Housing on Bottom Shelf Left of Tank */
+    var pumpBase = addBox(gPump, 'pump', 2.05, 0.18, 1.38, 3.45, pumpY + 0.09, 0.0, matPumpDark);
+    addEdges(pumpBase, 0x052e16, 0.55);
+    var pumpCase = addBox(gPump, 'pump', 1.75, 1.12, 1.18, 3.35, pumpY + 0.74, 0.0, matPumpGreen);
+    addEdges(pumpCase, 0x14532d, 0.65);
+    var pumpHead = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.52, 20), matPumpDark.clone());
+    pumpHead.rotation.z = Math.PI / 2;
+    pumpHead.position.set(4.45, pumpY + 0.72, 0.0);
+    gPump.add(pumpHead);
+    registerMesh(pumpHead, 'pump');
+    var pumpCap = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.34, 16), matPumpGreen.clone());
+    pumpCap.position.set(4.42, pumpY + 1.24, 0.0);
+    gPump.add(pumpCap);
+    registerMesh(pumpCap, 'pump');
+
+    /* Closed-Loop PVC Piping: Tank -> Suction -> Green Pump -> Bottom Deck -> Left Riser -> Flow Meter -> Headbox Inlet */
+    var pipeR = 0.14;
+    var pipePts = [
+      [6.45, tankBottomY + 1.10, 0.0],
+      [6.45, tankBottomY + tankH + 0.34, 0.0],
+      [4.42, tankBottomY + tankH + 0.34, 0.0],
+      [4.42, pumpY + 1.38, 0.0]
+    ];
+    for (var s1 = 0; s1 < pipePts.length - 1; s1++) {
+      addPipeSegment(gPump, 'pump', pipePts[s1], pipePts[s1 + 1], pipeR, matPipePVC);
+      if (s1 > 0) addPipeElbow(gPump, 'pump', pipePts[s1], pipeR, matPipeJoint);
+    }
+
+    var returnPts = [
+      [2.48, pumpY + 0.44, 0.0],
+      [-9.35, pumpY + 0.44, 0.0],
+      [-9.35, 3.85, 0.0],
+      [-8.35, 3.85, 0.0]
+    ];
+    for (var s2 = 0; s2 < returnPts.length - 1; s2++) {
+      addPipeSegment(gPump, 'pump', returnPts[s2], returnPts[s2 + 1], pipeR, matPipePVC);
+      if (s2 > 0) addPipeElbow(gPump, 'pump', returnPts[s2], pipeR, matPipeJoint);
+    }
+
+    /* Inlet Flange Ring at Left Headbox Wall & Inline Digital Flow Meter on Left Vertical Riser */
+    var inletFlange = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.14, 18), matPipeJoint.clone());
+    inletFlange.rotation.z = Math.PI / 2;
+    inletFlange.position.set(-8.50, 3.85, 0.0);
+    gPump.add(inletFlange);
+    registerMesh(inletFlange, 'pump');
+
+    var flowMeterBody = addBox(gPump, 'pump', 0.46, 0.78, 0.46, -9.35, 1.10, 0.0, matFlowMeter);
+    addEdges(flowMeterBody, 0xbae6fd, 0.7);
 
     /* =====================================================================
-       LIGHTWEIGHT 3D WATER STREAM PARTICLES (Headbox -> Slope -> Wheel -> Green Bucket)
+       CLOSED-LOOP 3D WATER STREAM PARTICLES (Inlet -> Chute -> Wheel -> Tank -> Pump -> Riser)
        ===================================================================== */
-    var PARTICLE_COUNT = 75;
+    var PARTICLE_COUNT = 110;
     var pGeom = new THREE.BufferGeometry();
     var pPositions = new Float32Array(PARTICLE_COUNT * 3);
     var pPhases = new Float32Array(PARTICLE_COUNT);
@@ -1887,9 +2079,9 @@
     pGeom.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
     var pMat = new THREE.PointsMaterial({
       color: 0x38bdf8,
-      size: 0.16,
+      size: 0.17,
       transparent: true,
-      opacity: 0.9
+      opacity: 0.92
     });
     var waterParticles = new THREE.Points(pGeom, pMat);
     scene.add(waterParticles);
@@ -1897,23 +2089,34 @@
     function updateWaterParticles(time) {
       var posArr = pGeom.attributes.position.array;
       for (var i = 0; i < PARTICLE_COUNT; i++) {
-        var t = (pPhases[i] + time * 0.22) % 1;
+        var t = (pPhases[i] + time * 0.18) % 1;
         var lane = pLanes[i];
         var x = 0, y = 0, z = lane;
-        if (t < 0.22) {
-          var u1 = t / 0.22;
-          x = -8.2 + u1 * 4.7;
-          y = 2.68;
-        } else if (t < 0.76) {
-          var u2 = (t - 0.22) / 0.54;
-          x = -3.5 + u2 * 10.0;
-          y = 2.68 - u2 * 1.86;
+        if (t < 0.16) {
+          var u1 = t / 0.16;
+          x = -8.25 + u1 * 4.75;
+          y = 2.74;
+        } else if (t < 0.54) {
+          var u2 = (t - 0.16) / 0.38;
+          x = -3.50 + u2 * 10.0;
+          y = 2.74 - u2 * 1.88;
+        } else if (t < 0.68) {
+          var u3 = (t - 0.54) / 0.14;
+          x = 7.15 + (i % 4) * 0.22;
+          y = 0.60 - u3 * 2.70;
+          z = lane * 0.35;
+        } else if (t < 0.84) {
+          /* Return along lower discharge pipe from pump to far-left */
+          var u4 = (t - 0.68) / 0.16;
+          x = 2.48 - u4 * 11.83;
+          y = pumpY + 0.44;
+          z = 0;
         } else {
-          /* Drop straight into the narrower green 60L bucket (X ~ 7.35) */
-          var u3 = (t - 0.76) / 0.24;
-          x = 6.95 + (i % 4) * 0.24;
-          y = 0.55 - u3 * 1.95;
-          z = lane * 0.48;
+          /* Rise up left vertical pipe back into headbox */
+          var u5 = (t - 0.84) / 0.16;
+          x = -9.35;
+          y = (pumpY + 0.44) + u5 * (3.85 - (pumpY + 0.44));
+          z = 0;
         }
         posArr[i * 3] = x;
         posArr[i * 3 + 1] = y;
