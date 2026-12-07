@@ -18,6 +18,12 @@
     root.classList.add('vx-fluid-fallback');
   }
 
+  /* Disable heavy WebGL2 fluid shader on smartphones for instant, battery-friendly performance */
+  if (window.matchMedia && window.matchMedia('(max-width: 768px)').matches) {
+    enableFallback();
+    return;
+  }
+
   var gl = null;
   try {
     gl = canvas.getContext('webgl2', {

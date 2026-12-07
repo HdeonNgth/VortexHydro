@@ -8,7 +8,8 @@
   var $ = function (id) { return document.getElementById(id); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var H = document.documentElement;
-  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var isMobileLite = window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
+  var reducedMotion = isMobileLite || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* ---------- 1. Multi-Page SPA Hash Router ---------- */
   var PAGES = ['beranda', 'eksplorasi', 'tentang', 'dokumentasi', 'tentang-kami', 'dashboard'];
@@ -249,9 +250,9 @@
     var heroCue = document.querySelector('.hero__scroll-cue');
     var berandaEl = $('beranda');
 
-    /* 3a. Bi-Directional Scroll Reveal Observer (Smooth IN on enter, resets OUT on leave) */
+    /* 3a. Bi-Directional Scroll Reveal Observer (Disabled on smartphones for lightweight rendering) */
     var revObs = null;
-    if ('IntersectionObserver' in window) {
+    if (!isMobileLite && 'IntersectionObserver' in window) {
       revObs = new IntersectionObserver(function (entries) {
         entries.forEach(function (en) {
           if (en.isIntersecting) {
@@ -300,11 +301,13 @@
         });
       }
     }
-    $$('[data-scroll-words]').forEach(function (el) {
-      var bucket = [];
-      wrapTextWords(el, bucket);
-      if (bucket.length) wordBlocks.push({ el: el, words: bucket });
-    });
+    if (!isMobileLite) {
+      $$('[data-scroll-words]').forEach(function (el) {
+        var bucket = [];
+        wrapTextWords(el, bucket);
+        if (bucket.length) wordBlocks.push({ el: el, words: bucket });
+      });
+    }
 
     /* Smooth scroll cue button inside Hero (does not hijack SPA hash) */
     if (heroCue) {

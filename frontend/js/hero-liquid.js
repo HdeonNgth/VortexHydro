@@ -19,6 +19,15 @@
   var scrollCue = document.querySelector('.hero__scroll-cue');
   if (!hero || !canvas) return;
 
+  /* Disable heavy 2D canvas & procedural texture animation on smartphones */
+  if (window.matchMedia && window.matchMedia('(max-width: 768px)').matches) {
+    canvas.hidden = true;
+    if (heroTitle) { heroTitle.style.opacity = '1'; heroTitle.style.transform = 'none'; }
+    if (heroLead) { heroLead.style.opacity = '1'; heroLead.style.transform = 'none'; }
+    if (scrollCue) { scrollCue.style.opacity = '1'; scrollCue.style.transform = 'none'; }
+    return;
+  }
+
   var ctx = canvas.getContext('2d', { alpha: true });
   if (!ctx) return;
 

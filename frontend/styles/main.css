@@ -5277,3 +5277,96 @@ html[data-theme="dark"] .exp-card__pill { background: var(--blue); }
 @media (prefers-reduced-motion: reduce) {
   .svg-chute-flow, .stage-card__pulse i, .st-led-glow { animation: none !important; }
 }
+
+/* ==========================================================================
+   SMARTPHONE PERFORMANCE MODE (<= 768px)
+   Disables heavy WebGL/canvas loops, continuous CSS keyframes, backdrop-filter
+   blur layers, and tilted marquee motion so mobile stays instant & lightweight.
+   Desktop (> 768px) keeps all animations completely untouched.
+   ========================================================================== */
+@media (max-width: 768px) {
+  /* 1. Stop heavy CSS animations & blur compositing (keep 3D loader spinner intact) */
+  *:not(.vx3d__spin),
+  *:not(.vx3d__spin)::before,
+  *:not(.vx3d__spin)::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* 2. Hide GPU-heavy background & hero canvases and blur aura orbs */
+  #vx-fluid-bg,
+  #hero-liquid-canvas,
+  .hero__aura {
+    display: none !important;
+  }
+
+  /* 3. Clean lightweight static Hero presentation on smartphones */
+  .hero--liquid {
+    min-height: 78svh;
+    background: linear-gradient(165deg, #F5FAFF 0%, #E6F3FF 52%, #F8FBFF 100%);
+  }
+  html[data-theme="dark"] .hero--liquid {
+    background: linear-gradient(165deg, #071426 0%, #0B213D 55%, #06101F 100%);
+  }
+  .hero__center {
+    max-width: min(440px, 90vw);
+    padding-inline: 16px;
+  }
+  .hero__title,
+  .hero__lead,
+  .hero__scroll-cue {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    will-change: auto !important;
+  }
+
+  /* 4. Crisp solid-translucent navbar without heavy blur on mobile */
+  .hdr__dock {
+    background: rgba(255, 255, 255, 0.96) !important;
+    box-shadow: 0 8px 24px -10px rgba(6, 26, 56, 0.16);
+  }
+  html[data-theme="dark"] .hdr__dock {
+    background: rgba(10, 24, 46, 0.96) !important;
+  }
+
+  /* 5. Immediate visibility for all reveal blocks (zero scroll opacity lag) */
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* 6. Convert tilted infinite Experiment Wall marquee into a clean static card grid */
+  .exp-stage {
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 16px 8px;
+    mask-image: none !important;
+    -webkit-mask-image: none !important;
+  }
+  .exp-grid {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    display: flex !important;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .exp-col,
+  .exp-col--down,
+  .exp-col--slow {
+    display: block !important;
+  }
+  .exp-track {
+    transform: none !important;
+    gap: 14px;
+  }
+  .exp-group[aria-hidden="true"] {
+    display: none !important;
+  }
+  .exp-group {
+    gap: 14px;
+  }
+}
