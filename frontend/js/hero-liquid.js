@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Vortex Hydro — Cinematic Camera-Follow U-Channel Water-Flow Hero
-   Exact hero.mp4 entrance choreography adapted with flowing Vortex Hydro water:
+   PLT Mikro-Hidro — Cinematic Camera-Follow U-Channel Water-Flow Hero
+   Entrance choreography adapted with flowing PLT Mikro-Hidro water:
    - 0.0s: WIDE shot (zoom 0.72x) showing full U-channel + horizontal inlets,
      both spheres peeking at left & right mouths, typography hidden
    - 0.0s -> 3.0s: Camera continuously ZOOMS IN (0.72x -> 1.18x) and pans gently

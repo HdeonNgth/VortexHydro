@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Vortex Hydro — Unified Admin Auth (Supabase Auth + Backend Role Verify),
+   PLT Mikro-Hidro — Unified Admin Auth (Supabase Auth + Backend Role Verify),
    Dashboard V35 Telemetry + Integrated Admin AI Chat Monitor
    ========================================================================== */
 (function () {
@@ -329,7 +329,7 @@
   page.insertBefore(locked, dashEl);
 
   var VIEWS = {
-    ringkasan: ['Selamat Datang,', 'Admin PLT Mikro-Hidro', 'Pantau sensor ESP32, laporan berkala 5 menit, dan aktivitas Voxxy AI dalam satu tampilan.', 'Ringkasan'],
+    ringkasan: ['Selamat Datang,', 'Admin PLT Mikro-Hidro', 'Pantau sensor ESP32, laporan berkala 5 menit, dan aktivitas HYDRA AI dalam satu tampilan.', 'Ringkasan'],
     'laporan-5m': ['Laporan', 'Per 5 Menit', 'Pilih paket laporan sensor tiap 5 menit yang ingin kamu ambil (unduh CSV / salin) atau abaikan.', 'Laporan 5 Menit'],
     sensor: ['Sensor', '& Grafik Langsung', 'Pembacaan langsung ESP32 dari Supabase, daya generator, tegangan baterai, indikator RPM, dan log prototipe.', 'Sensor'],
     laporan: ['Laporan', '24 Jam Terakhir', 'Ringkasan singkat kejadian hari ini: aktivitas chat AI, deteksi percakapan tidak pantas, dan log admin.', 'Laporan Harian'],
@@ -502,7 +502,7 @@
           (msgs.length ? msgs.map(function (m) {
             var isU = m.role === 'user';
             return '<div class="dai__msg dai__msg--' + (isU ? 'u' : 'a') + '">' +
-              '<div class="dai__mhd"><span>' + (isU ? 'PENGUNJUNG' : 'VOXXY AI' + (m.model ? ' · ' + esc(m.model) : '')) + '</span><time>' + esc(fmtTime(m.created_at)) + '</time></div>' +
+              '<div class="dai__mhd"><span>' + (isU ? 'PENGUNJUNG' : 'HYDRA AI' + (m.model ? ' · ' + esc(m.model) : '')) + '</span><time>' + esc(fmtTime(m.created_at)) + '</time></div>' +
               '<div>' + esc(m.content) + '</div>' +
             '</div>';
           }).join('') : '<div class="dai__empty">Belum ada pesan.</div>') +
@@ -1508,7 +1508,7 @@
           getRep5Status(r.id)
         ].join(',');
       }));
-      downloadCsvFile('vortex-semua-laporan-5-menit.csv', lines.join('\n'));
+      downloadCsvFile('plt-mikro-hidro-semua-laporan-5-menit.csv', lines.join('\n'));
     });
   }
   if ($('kdModClose')) $('kdModClose').addEventListener('click', closeRep5Modal);
@@ -1680,7 +1680,7 @@
     },
     refresh: function () { return loadEspHistory().then(pollEspLive).then(loadFiveMinReports); },
     clear: function () {
-      liveData = { debit: 0, vbat: 0, rpmShaft: 0, rpmGen: 0, daya: 0, plnInW: 0, bessSoc: 0, eInWh: 0, eOutWh: 0, opS: 0, ts: 0, hasData: false, online: false };
+      liveData = { debit: 0, vbat: 0, rpmShaft: 0, rpmGen: 0, daya: 0, bessSoc: 0, opS: 0, ts: 0, hasData: false, online: false };
       espLastUpdatedAt = '';
       espLastTs = null;
       espHistoryLoaded = false;
@@ -1691,7 +1691,7 @@
 
   function initDash() {
     if ($('dwho')) $('dwho').textContent = authState.email || 'Admin';
-    if ($('dav')) $('dav').setAttribute('title', 'Profil Administrator · ' + (authState.email || 'Admin Vortex'));
+    if ($('dav')) $('dav').setAttribute('title', 'Profil Administrator · ' + (authState.email || 'Admin PLT Mikro-Hidro'));
     if (!initialized) {
       initialized = true;
       logEvt('Dashboard Admin aktif · Menghubungkan ke Supabase ESP32…', 'o');

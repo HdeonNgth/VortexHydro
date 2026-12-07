@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Vortex Hydro Public Private AI Assistant — No-Login Signed Anonymous Sessions
+   PLT Mikro-Hidro Public Private AI Assistant (HYDRA) — No-Login Signed Anonymous Sessions
    Zero login required for visitors. Strict server-issued HMAC-signed sessions.
    Gemini API key stays strictly server-side in Supabase Secrets.
    ========================================================================== */
@@ -106,8 +106,8 @@ window.VX_AI_CONFIG = {
     return out.join('');
   }
 
-  /* Minimalist Stylized Voxxy Mini Avatar (for FAB, Header & Assistant Bubbles) */
-  var VOXXY_MINI =
+  /* Minimalist Stylized HYDRA Mini Avatar (for FAB, Header & Assistant Bubbles) */
+  var HYDRA_MINI =
     '<svg viewBox="0 0 36 36" aria-hidden="true" focusable="false" fill="none">' +
       '<path d="M8 14L6 6.5C6 5.4 7.2 4.8 8 5.5L13.5 9.8C15 9.3 16.5 9 18 9C19.5 9 21 9.3 22.5 9.8L28 5.5C28.8 4.8 30 5.4 30 6.5L28 14C29.3 16 30 18.4 30 21C30 27.2 24.8 31 18 31C11.2 31 6 27.2 6 21C6 18.4 6.7 16 8 14Z" fill="currentColor"/>' +
       '<ellipse cx="18" cy="22.8" rx="9.5" ry="6.4" fill="#FFFFFF" fill-opacity="0.92"/>' +
@@ -120,8 +120,8 @@ window.VX_AI_CONFIG = {
       '<ellipse cx="24.4" cy="23.2" rx="1.6" ry="0.95" fill="#FF8FAB" fill-opacity="0.72"/>' +
     '</svg>';
 
-  /* Interactive Lounging Pet Mascot — Stylized Flat-Cute Voxxy Resting on Chat Panel Roof */
-  var VOXXY_PET =
+  /* Interactive Lounging Pet Mascot — Stylized Flat-Cute HYDRA Resting on Chat Panel Roof */
+  var HYDRA_PET =
     '<svg class="vxpet__svg" viewBox="0 0 132 62" fill="none" aria-hidden="true">' +
       '<defs>' +
         '<linearGradient id="vxPetBody" x1="20" y1="10" x2="112" y2="54" gradientUnits="userSpaceOnUse">' +
@@ -196,24 +196,24 @@ window.VX_AI_CONFIG = {
   var root = document.createElement('div');
   root.className = 'vai';
   root.innerHTML =
-    '<button type="button" class="vai__fab" id="vaiFab" aria-label="Tanya Voxxy" aria-expanded="false" aria-controls="vaiPanel">' +
-      '<span class="vai__fab-ic">' + VOXXY_MINI + '</span><span class="vai__fab-lbl">Tanya Voxxy</span>' +
+    '<button type="button" class="vai__fab" id="vaiFab" aria-label="Tanya HYDRA" aria-expanded="false" aria-controls="vaiPanel">' +
+      '<span class="vai__fab-ic">' + HYDRA_MINI + '</span><span class="vai__fab-lbl">Tanya HYDRA</span>' +
     '</button>' +
-    '<section class="vai__panel" id="vaiPanel" role="dialog" aria-label="Voxxy AI Assistant" hidden>' +
+    '<section class="vai__panel" id="vaiPanel" role="dialog" aria-label="HYDRA AI Assistant" hidden>' +
       /* Interactive Lounging Pet Mascot Perched Peacefully on Top of the Chat Roof */
       '<div class="vxpet-dock">' +
-        '<button type="button" class="vxpet" id="vxPet" data-mood="sleep" aria-label="Sentuh atau elus Voxxy" title="Sentuh atau elus Voxxy~">' +
+        '<button type="button" class="vxpet" id="vxPet" data-mood="sleep" aria-label="Sentuh atau elus HYDRA" title="Sentuh atau elus HYDRA~">' +
           '<span class="vxpet__zzz" aria-hidden="true"><i>z</i><i>z</i></span>' +
           '<span class="vxpet__think" aria-hidden="true">?</span>' +
           '<span class="vxpet__fx" id="vxPetFx" aria-hidden="true"></span>' +
-          VOXXY_PET +
+          HYDRA_PET +
         '</button>' +
         '<span class="vxpet__say" id="vxPetSay" aria-live="polite" hidden></span>' +
       '</div>' +
       '<div class="vai__box">' +
         '<header class="vai__head">' +
-          '<span class="vai__logo">' + VOXXY_MINI + '</span>' +
-          '<div class="vai__id"><b>Voxxy</b><small><i class="vai__dot" id="vaiDot"></i><span id="vaiStatus">Online</span></small></div>' +
+          '<span class="vai__logo">' + HYDRA_MINI + '</span>' +
+          '<div class="vai__id"><b>HYDRA</b><small><i class="vai__dot" id="vaiDot"></i><span id="vaiStatus">Online</span></small></div>' +
           '<button type="button" class="vai__ib" id="vaiHist" aria-label="Riwayat percakapan" title="Riwayat sesi ini"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3.5 4v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
           '<button type="button" class="vai__ib" id="vaiNew" aria-label="Percakapan baru" title="Percakapan baru"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>' +
           '<button type="button" class="vai__ib vai__ib--close" id="vaiClose" aria-label="Tutup panel" title="Tutup">' + CLOSE_ICON + '</button>' +
@@ -224,18 +224,18 @@ window.VX_AI_CONFIG = {
         '</div>' +
         '<div class="vai__body"><div class="vai__log" id="vaiLog" role="log" aria-live="polite"></div>' +
           '<aside class="vai__drawer" id="vaiDrawer" hidden>' +
-            '<div class="vai__dh"><b>Riwayat Voxxy</b><button type="button" class="vai__ib vai__ib--close" id="vaiDrawerClose" aria-label="Tutup riwayat">' + CLOSE_ICON + '</button></div>' +
+            '<div class="vai__dh"><b>Riwayat HYDRA</b><button type="button" class="vai__ib vai__ib--close" id="vaiDrawerClose" aria-label="Tutup riwayat">' + CLOSE_ICON + '</button></div>' +
             '<ul id="vaiList"></ul>' +
             '<div class="vai__df"><button type="button" class="vai__delall" id="vaiDelAll">Hapus Semua Riwayat</button></div>' +
           '</aside></div>' +
         '<form class="vai__form" id="vaiForm">' +
           '<div class="vai__input-pill">' +
             '<label class="vai__sr" for="vaiInput">Pesan</label>' +
-            '<textarea id="vaiInput" rows="1" maxlength="2000" placeholder="Ngobrol dengan Voxxy…" autocomplete="off"></textarea>' +
+            '<textarea id="vaiInput" rows="1" maxlength="2000" placeholder="Ngobrol dengan HYDRA…" autocomplete="off"></textarea>' +
             '<button type="submit" class="vai__send" id="vaiSend" aria-label="Kirim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5L4 12z" fill="currentColor"/></svg></button>' +
           '</div>' +
         '</form>' +
-        '<p class="vai__note">Voxxy · Tanpa login · Didukung Gemini</p>' +
+        '<p class="vai__note">HYDRA · Asisten PLT Mikro-Hidro · Didukung Gemini</p>' +
       '</div>' +
     '</section>';
   document.body.appendChild(root);
@@ -247,14 +247,14 @@ window.VX_AI_CONFIG = {
   /* Always start clean on every browser page load / refresh */
   var state = { conv: null, busy: false, loaded: false };
 
-  /* ---------- Interactive Pet ("Voxxy") Touch, Petting & Mood Engine ---------- */
+  /* ---------- Interactive Pet ("HYDRA") Touch, Petting & Mood Engine ---------- */
   var petState = { mood: 'sleep', pets: 0, sleepTimer: null, sayTimer: null, lastRub: 0 };
   var PET_LINES = [
     'Zzz… eh halo! 😊',
     'Hehe geli~ 😄',
     'Makasih elusannya! 🥰',
     'Lagi santai nih~',
-    'Yuk ngobrol sama Voxxy!',
+    'Yuk ngobrol sama HYDRA!',
     'Siap bantu kamu! 😎'
   ];
 
@@ -297,7 +297,7 @@ window.VX_AI_CONFIG = {
     }, 2300);
   }
 
-  function petVoxxy(isRub) {
+  function petHydra(isRub) {
     if (!petEl) return;
     var now = Date.now();
     if (isRub && now - petState.lastRub < 700) return;
@@ -316,9 +316,9 @@ window.VX_AI_CONFIG = {
   }
 
   if (petEl) {
-    petEl.addEventListener('click', function () { petVoxxy(false); });
+    petEl.addEventListener('click', function () { petHydra(false); });
     petEl.addEventListener('pointermove', function (e) {
-      if (e.buttons === 1 || e.pointerType === 'touch') petVoxxy(true);
+      if (e.buttons === 1 || e.pointerType === 'touch') petHydra(true);
     });
   }
 
@@ -380,8 +380,8 @@ window.VX_AI_CONFIG = {
   function scroll() { log.scrollTop = log.scrollHeight; }
 
   function welcome() {
-    log.innerHTML = '<div class="vai__empty"><span class="vai__badge">' + VOXXY_MINI + '</span><h3>Halo! Aku Voxxy 😊</h3>' +
-      '<p>Asisten pintar untuk proyek PLT Mikro-Hidro UM 😄 Tanyakan apa saja soal cara kerja, komponen, atau alirannya! <span class="vai__pet-hint">Psst, sentuh Voxxy yang lagi tiduran di atas~</span></p>' +
+    log.innerHTML = '<div class="vai__empty"><span class="vai__badge">' + HYDRA_MINI + '</span><h3>Halo! Aku HYDRA 😊</h3>' +
+      '<p>Asisten pintar untuk proyek PLT Mikro-Hidro UM 😄 Tanyakan apa saja soal cara kerja, komponen, atau alirannya! <span class="vai__pet-hint">Psst, sentuh HYDRA yang lagi tiduran di atas~</span></p>' +
       '<div class="vai__sug"></div></div>';
     var box = log.querySelector('.vai__sug');
     [
@@ -399,7 +399,7 @@ window.VX_AI_CONFIG = {
     var empty = log.querySelector('.vai__empty'); if (empty) log.innerHTML = '';
     var w = document.createElement('div'); w.className = 'vai__m vai__m--' + role;
     if (role === 'assistant') {
-      w.innerHTML = '<span class="vai__av">' + VOXXY_MINI + '</span><div class="vai__bub"><div class="vai__txt"></div><button type="button" class="vai__copy" aria-label="Salin jawaban">Salin</button></div>';
+      w.innerHTML = '<span class="vai__av">' + HYDRA_MINI + '</span><div class="vai__bub"><div class="vai__txt"></div><button type="button" class="vai__copy" aria-label="Salin jawaban">Salin</button></div>';
       w.querySelector('.vai__txt').innerHTML = md(content);
       rebindCopy(w, content);
     } else {
@@ -420,7 +420,7 @@ window.VX_AI_CONFIG = {
 
   function typing() {
     var w = document.createElement('div'); w.className = 'vai__m vai__m--assistant';
-    w.innerHTML = '<span class="vai__av">' + VOXXY_MINI + '</span><div class="vai__bub"><div class="vai__dots" aria-label="Voxxy sedang mengetik"><i></i><i></i><i></i></div></div>';
+    w.innerHTML = '<span class="vai__av">' + HYDRA_MINI + '</span><div class="vai__bub"><div class="vai__dots" aria-label="HYDRA sedang mengetik"><i></i><i></i><i></i></div></div>';
     log.appendChild(w); scroll(); return w;
   }
 

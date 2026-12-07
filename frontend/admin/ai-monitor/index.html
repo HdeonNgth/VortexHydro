@@ -357,7 +357,7 @@
             (msgs.length ? msgs.map(function (m) {
               var isU = m.role === 'user';
               return '<div class="msg msg--' + (isU ? 'user' : 'assistant') + '">' +
-                '<div class="msg__hd"><span>' + (isU ? 'USER' : 'VORTEX AI' + (m.model ? ' · ' + esc(m.model) : '')) + '</span><time>' + esc(fmtTime(m.created_at)) + '</time></div>' +
+                '<div class="msg__hd"><span>' + (isU ? 'USER' : 'HYDRA AI' + (m.model ? ' · ' + esc(m.model) : '')) + '</span><time>' + esc(fmtTime(m.created_at)) + '</time></div>' +
                 '<div>' + esc(m.content) + '</div>' +
               '</div>';
             }).join('') : '<div class="empty">Belum ada pesan dalam percakapan ini.</div>') +

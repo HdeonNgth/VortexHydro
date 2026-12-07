@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Vortex Hydro — Pure WebGL2 Metaball Water Fluid Background
+   PLT Mikro-Hidro — Pure WebGL2 Metaball Water Fluid Background
    - Zero heavy libraries (raw WebGL2 + GLSL 300 es fragment shader)
    - 8 metaball drops with kernel (1 - d^2/R^2)^3, R = 2*r, threshold 0.30
    - Frame-rate independent scroll lag + river-flow X trajectory + tanh Y clamp

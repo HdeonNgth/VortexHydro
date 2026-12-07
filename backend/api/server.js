@@ -12,7 +12,7 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('PORT t
 
 const { app, db } = createApp({ secureCookies: process.env.NODE_ENV === 'production' });
 const server = app.listen(port, host, () => {
-  console.log(`Vortex Hydro Backend berjalan di http://${host}:${port}`);
+  console.log(`PLT Mikro-Hidro Backend berjalan di http://${host}:${port}`);
   console.log(`  - Frontend : http://${host}:${port}/`);
   console.log(`  - ESP32    : POST http://${host}:${port}/api/esp/ingest`);
 });

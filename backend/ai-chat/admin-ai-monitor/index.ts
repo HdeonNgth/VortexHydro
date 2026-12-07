@@ -1,4 +1,4 @@
-// Vortex Hydro Admin AI Chat Monitoring — Backend (Supabase Edge Function)
+// PLT Mikro-Hidro Admin AI Chat Monitoring (HYDRA) — Backend (Supabase Edge Function)
 // Strict server-side Supabase Auth JWT + Admin Role Verification + Audit Logging.
 // Monitors all anonymous sessions & conversations without exposing secret tokens.
 import { createClient } from "npm:@supabase/supabase-js@2";

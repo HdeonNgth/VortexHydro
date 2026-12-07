@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Vortex Hydro — Core Application
+   PLT Mikro-Hidro — Core Application
    Multi-Page SPA Router, Toolsbar & Calculator, 8-Point Diagram,
    Leader-Only "Tentang Kami" + Division Members Modal, Theme & Search
    ========================================================================== */
@@ -786,7 +786,7 @@
       {
         id: 'pengurus', badge: 'Pengurus Inti', division: 'Pengurus Inti',
         leader: 'Mochammad Ardiansyah Tri Wicaksono', leaderRole: 'Ketua Tim',
-        desc: 'Memimpin koordinasi seluruh divisi, administrasi proyek kelas, serta pengelolaan jadwal dan anggaran prototipe Vortex Hydro.',
+        desc: 'Memimpin koordinasi seluruh divisi, administrasi proyek kelas, serta pengelolaan jadwal dan anggaran prototipe PLT Mikro-Hidro.',
         members: [
           { name: "Mohammad Miftah Yusron Hana'i", role: 'Sekretaris Tim 1' },
           { name: 'Mohamad Supriyadi', role: 'Sekretaris Tim 2' },
@@ -819,7 +819,7 @@
       {
         id: 'software', badge: 'Divisi Software', division: 'Software',
         leader: 'Fattar Davino Aulia Rahman', leaderRole: 'Ketua Divisi · Software',
-        desc: 'Memimpin pengembangan website Vortex Hydro, antarmuka dashboard pemantauan telemetri, serta integrasi asisten Vortex AI.',
+        desc: 'Memimpin pengembangan website PLT Mikro-Hidro, antarmuka dashboard pemantauan telemetri, serta integrasi asisten HYDRA AI.',
         members: [
           { name: 'Muhamad Supriyadi', role: 'Anggota Software' },
           { name: 'Muhammad Aryaputra Manda', role: 'Anggota Software' },
