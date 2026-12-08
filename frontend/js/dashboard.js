@@ -1770,9 +1770,9 @@
     rpmMin: 157,
     rpmMax: 300,
     vMax: 2.0,
-    pwrAuto: true,
-    pwrMin: 0.34,
-    pwrMax: 1.25,
+    pwrAuto: false,
+    pwrMin: 0.60,
+    pwrMax: 1.12,
     intervalMs: 1000,
     timerTotalSec: 0,
     timerEndsAt: 0,
@@ -1825,8 +1825,8 @@
       if ($('auPwrMin')) $('auPwrMin').value = authorMode.pwrMin.toFixed(2);
       if ($('auPwrMax')) $('auPwrMax').value = authorMode.pwrMax.toFixed(2);
     } else {
-      var pMin = clampNum($('auPwrMin') && $('auPwrMin').value, 0, 500, 0.34);
-      var pMax = clampNum($('auPwrMax') && $('auPwrMax').value, 0.05, 500, 1.25);
+      var pMin = clampNum($('auPwrMin') && $('auPwrMin').value, 0, 500, 0.60);
+      var pMax = clampNum($('auPwrMax') && $('auPwrMax').value, 0.05, 500, 1.12);
       if (pMax < pMin + 0.05) pMax = Number((pMin + 0.05).toFixed(2));
       authorMode.pwrMin = pMin;
       authorMode.pwrMax = pMax;
@@ -2073,8 +2073,8 @@
         authorMode.rpmMax = Math.max(authorMode.rpmMin + 5, clampNum(row.rpm_max, 20, 800, 300));
         authorMode.vMax = clampNum(row.v_max, 0.5, 24.0, 2.0);
         authorMode.pwrAuto = row.pwr_auto !== false;
-        authorMode.pwrMin = clampNum(row.pwr_min, 0, 500, 0.34);
-        authorMode.pwrMax = Math.max(authorMode.pwrMin + 0.05, clampNum(row.pwr_max, 0.05, 500, 1.25));
+        authorMode.pwrMin = clampNum(row.pwr_min, 0, 500, 0.60);
+        authorMode.pwrMax = Math.max(authorMode.pwrMin + 0.05, clampNum(row.pwr_max, 0.05, 500, 1.12));
         authorMode.intervalMs = Math.round(clampNum(row.interval_ms, 300, 5000, 1000));
         authorMode.timerEndsAt = nextRunning ? endsAt : 0;
 
@@ -2200,7 +2200,7 @@
     authorMode.active = false;
     authorMode.running = false;
     authorMode.timerEndsAt = 0;
-    saveAuthorOverrideToDb({ active: false, running: false, pwr_auto: true, timer_ends_at: null });
+    saveAuthorOverrideToDb({ active: false, running: false, pwr_auto: false, pwr_min: 0.60, pwr_max: 1.12, timer_ends_at: null });
     if ($('kdAuthorModal')) $('kdAuthorModal').hidden = true;
     if ($('auCountdown')) $('auCountdown').textContent = 'Sisa: --:--';
     if ($('auLiveTxt')) $('auLiveTxt').textContent = 'Mode Author nonaktif · Menggunakan sensor ESP32 asli.';
