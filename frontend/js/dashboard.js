@@ -143,7 +143,7 @@
   var emailLbl = make('label', 'vx-auth__label', 'Email / Username'); emailLbl.htmlFor = 'vx-auth-email';
   var emailInput = make('input', 'vx-auth__input');
   emailInput.id = 'vx-auth-email'; emailInput.type = 'text'; emailInput.required = true;
-  emailInput.autocomplete = 'username'; emailInput.placeholder = 'admin@plt-mikro-hidro.app';
+  emailInput.autocomplete = 'username'; emailInput.placeholder = 'admin@vortexhydro.app';
   emailField.appendChild(emailLbl); emailField.appendChild(emailInput);
   adminForm.appendChild(emailField);
 
@@ -217,7 +217,8 @@
   }
 
   function performAdminLogout() {
-    if (typeof disableAuthorMode === 'function') disableAuthorMode(true);
+    clearAuthorTimers();
+    if ($('kdAuthorModal')) $('kdAuthorModal').hidden = true;
     var tok = authState.session && authState.session.access_token;
     wipeAdminSession(tok);
     setState({ authenticated: false, role: 'guest', email: '', displayName: '', session: null });
@@ -251,7 +252,10 @@
   adminForm.addEventListener('submit', function (e) {
     e.preventDefault();
     var rawId = emailInput.value.trim();
-    var em = rawId.toLowerCase() === 'author101' ? 'author101@plt-mikro-hidro.app' : rawId;
+    var lowId = rawId.toLowerCase();
+    var em = lowId === 'author101'
+      ? 'author101@plt-mikro-hidro.app'
+      : (lowId === 'admin@plt-mikro-hidro.app' ? 'admin@vortexhydro.app' : rawId);
     var pw = password.value;
     if (!em || !pw) return;
     adminSubmit.disabled = true;
@@ -1065,7 +1069,7 @@
     var sEl = $('kdSummaryLine');
     if (sEl) {
       var pending = rep5List.filter(function (r) { return getRep5Status(r.id) === 'pending'; }).length;
-      var sensorTxt = (authorMode && authorMode.active)
+      var sensorTxt = (isAuthor() && authorMode && authorMode.active)
         ? (authorMode.running ? 'Mode Author Aktif (Rekayasa)' : 'Mode Author Dijeda')
         : (liveData.online ? 'ESP32 Online' : 'ESP32 Offline');
       sEl.textContent = sensorTxt + ' · ' + pending + ' laporan 5 menit menunggu keputusan';
@@ -1600,13 +1604,15 @@
   }
 
   function pollEspLive() {
-    if (authorMode.active) return;
     if (!run || !isPrivileged() || location.hash !== '#dashboard' || espPollInFlight) return;
     espPollInFlight = true;
-    var url = SUPA_URL + '/rest/v1/live_telemetry?id=eq.live&select=debit,vbat,rpm_shaft,rpm_gen,gen_out_w,bess_soc,op_s,ts,updated_at&limit=1';
-    fetch(url, { headers: supaRestHeaders(), cache: 'no-store' })
+    syncAuthorOverrideFromDb().then(function (overrideActive) {
+      if (overrideActive) return;
+      var url = SUPA_URL + '/rest/v1/live_telemetry?id=eq.live&select=debit,vbat,rpm_shaft,rpm_gen,gen_out_w,bess_soc,op_s,ts,updated_at&limit=1';
+      return fetch(url, { headers: supaRestHeaders(), cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (rows) {
+        if (authorMode.active) return;
         if (!Array.isArray(rows) || !rows.length) {
           liveData.debit = 0; liveData.vbat = 0; liveData.rpmShaft = 0; liveData.rpmGen = 0; liveData.daya = 0; liveData.bessSoc = 0;
           liveData.online = false;
@@ -1669,7 +1675,8 @@
         espLastTs = rowTs;
 
         renderTelemetry(shouldRecord);
-      })
+      });
+    })
       .catch(function () {})
       .finally(function () { espPollInFlight = false; });
   }
@@ -1744,7 +1751,7 @@
     showPane(dashEl.dataset.pane || 'ringkasan');
   }
 
-  /* ---------- 5d. Author-Only Engineering Parameter Fluctuation Engine ---------- */
+  /* ---------- 5d. Author-Only Engineering Parameter Fluctuation Engine (Synced to All Roles via Supabase) ---------- */
   var AUTHOR_PULLEY_RATIO = 2.5; // Pulley transmission ratio (shaft -> generator)
   var AUTHOR_LOAD_OHM = 3.2;     // Reference DC generator load resistance (Ohm)
   var authorMode = {
@@ -1756,7 +1763,8 @@
     intervalMs: 1000,
     timerTotalSec: 0,
     timerEndsAt: 0,
-    phase: 0,
+    lastSlot: -1,
+    lastDbStamp: '',
     tickHandle: null,
     cdHandle: null
   };
@@ -1765,6 +1773,12 @@
     var n = Number(v);
     if (!isFinite(n)) return fb;
     return Math.max(lo, Math.min(hi, n));
+  }
+
+  // Deterministic pseudo-random in [-0.5, 0.5] per time slot so all roles/devices see synchronized fluctuations
+  function slotHash(slot, salt) {
+    var x = Math.sin(slot * 12.9898 + salt * 78.233) * 43758.5453;
+    return (x - Math.floor(x)) - 0.5;
   }
 
   function readAuthorInputs() {
@@ -1782,25 +1796,30 @@
     return authorMode;
   }
 
-  function computeAuthorPhysics(rpmShaft, rpmMax, vMax, ph) {
-    // Organic hydraulic & mechanical micro-fluctuations across every physical parameter
-    var slip = 1 + (Math.sin(ph * 1.9) * 0.014 + (Math.random() - 0.5) * 0.016);
+  function computeAuthorSampleAtSlot(slot, cfg) {
+    var ph = slot * 0.42;
+    var span = Math.max(1, cfg.rpmMax - cfg.rpmMin);
+    var wave = 0.5 + 0.34 * Math.sin(ph) + 0.16 * Math.cos(ph * 1.73 + 0.9);
+    var jitter = slotHash(slot, 1) * 0.16;
+    var norm = Math.max(0, Math.min(1, wave + jitter));
+    var rpmShaft = cfg.rpmMin + span * norm;
+
+    // Pulley transmission (2.5x) with subtle belt slip fluctuation
+    var slip = 1 + (Math.sin(ph * 1.9) * 0.014 + slotHash(slot, 2) * 0.016);
     var rpmGen = Math.max(0, rpmShaft * AUTHOR_PULLEY_RATIO * slip);
 
-    // Hydraulic flow rate Q (L/s) coupled mathematically to turbine angular speed (300 RPM ~= 0.65 L/s)
-    var hydroWave = 1 + (Math.sin(ph * 1.3 + 0.7) * 0.032 + (Math.random() - 0.5) * 0.035);
+    // Hydraulic flow rate Q (L/s) coupled mathematically to turbine RPM
+    var hydroWave = 1 + (Math.sin(ph * 1.3 + 0.7) * 0.032 + slotHash(slot, 3) * 0.035);
     var debit = Math.max(0.05, (rpmShaft / 300) * 0.65 * hydroWave);
 
-    // Generator EMF voltage strictly bounded <= vMax (default 2.00 V), fluctuating proportionally with RPM
-    var emfWave = 0.94 + 0.06 * (0.5 + 0.5 * Math.sin(ph * 2.3 + 1.1)) + (Math.random() - 0.5) * 0.04;
-    var vbat = Math.max(0.05, Math.min(vMax, vMax * (rpmShaft / Math.max(rpmMax, 1)) * emfWave));
+    // Generator EMF voltage strictly bounded <= vMax (default 2.00 V), fluctuating with RPM
+    var emfWave = 0.94 + 0.06 * (0.5 + 0.5 * Math.sin(ph * 2.3 + 1.1)) + slotHash(slot, 4) * 0.04;
+    var vbat = Math.max(0.05, Math.min(cfg.vMax, cfg.vMax * (rpmShaft / Math.max(cfg.rpmMax, 1)) * emfWave));
 
-    // Electrical output power via Ohm's law P = V^2 / R_load (fluctuating smoothly with voltage)
-    var powerNoise = 1 + (Math.random() - 0.5) * 0.03;
+    // Electrical output power via Ohm's law P = V^2 / R_load
+    var powerNoise = 1 + slotHash(slot, 5) * 0.03;
     var daya = Math.max(0, ((vbat * vbat) / AUTHOR_LOAD_OHM) * powerNoise);
-
-    // Relative charge/voltage bar percentage against configured vMax
-    var soc = Math.max(0, Math.min(100, Math.round((vbat / Math.max(vMax, 0.1)) * 100)));
+    var soc = Math.max(0, Math.min(100, Math.round((vbat / Math.max(cfg.vMax, 0.1)) * 100)));
 
     return {
       debit: Number(debit.toFixed(3)),
@@ -1830,21 +1849,23 @@
   }
 
   function syncAuthorUi() {
-    var st = $('auModeState');
-    var trig = $('kdAuthorTrigger');
-    if (st) {
-      st.classList.remove('is-live', 'is-stopped');
-      if (authorMode.active && authorMode.running) {
-        st.textContent = 'MODE AUTHOR AKTIF';
-        st.classList.add('is-live');
-      } else if (authorMode.active && !authorMode.running) {
-        st.textContent = 'MODE AUTHOR DIHENTIKAN';
-        st.classList.add('is-stopped');
-      } else {
-        st.textContent = 'MODE ESP32 ASLI';
+    if (isAuthor()) {
+      var st = $('auModeState');
+      var trig = $('kdAuthorTrigger');
+      if (st) {
+        st.classList.remove('is-live', 'is-stopped');
+        if (authorMode.active && authorMode.running) {
+          st.textContent = 'MODE AUTHOR AKTIF';
+          st.classList.add('is-live');
+        } else if (authorMode.active && !authorMode.running) {
+          st.textContent = 'MODE AUTHOR DIHENTIKAN';
+          st.classList.add('is-stopped');
+        } else {
+          st.textContent = 'MODE ESP32 ASLI';
+        }
       }
+      if (trig) trig.classList.toggle('is-active', authorMode.active && authorMode.running);
     }
-    if (trig) trig.classList.toggle('is-active', authorMode.active && authorMode.running);
     updateExecutiveHeaderLine();
   }
 
@@ -1855,17 +1876,47 @@
     return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
   }
 
-  function stepAuthorEngine() {
-    if (!isAuthor() || !authorMode.active || !authorMode.running) return;
-    authorMode.phase += 0.42;
-    var span = authorMode.rpmMax - authorMode.rpmMin;
-    // Smooth organic wave + micro-turbulence inside [rpmMin, rpmMax]
-    var wave = 0.5 + 0.34 * Math.sin(authorMode.phase) + 0.16 * Math.cos(authorMode.phase * 1.73 + 0.9);
-    var jitter = (Math.random() - 0.5) * 0.16;
-    var norm = Math.max(0, Math.min(1, wave + jitter));
-    var rpmShaft = authorMode.rpmMin + span * norm;
+  function saveAuthorOverrideToDb(patch) {
+    if (!isAuthor()) return Promise.resolve(false);
+    return getValidAdminJwt().then(function (jwt) {
+      if (!jwt) return false;
+      var payload = Object.assign({ updated_at: new Date().toISOString() }, patch);
+      return fetch(SUPA_URL + '/rest/v1/author_override?id=eq.main', {
+        method: 'PATCH',
+        headers: {
+          apikey: PUB_KEY,
+          Authorization: 'Bearer ' + jwt,
+          'Content-Type': 'application/json',
+          Prefer: 'return=minimal'
+        },
+        body: JSON.stringify(payload)
+      }).then(function (r) { return r.ok; }).catch(function () { return false; });
+    });
+  }
 
-    var sample = computeAuthorPhysics(rpmShaft, authorMode.rpmMax, authorMode.vMax, authorMode.phase);
+  function clearAuthorTimers() {
+    if (authorMode.tickHandle) { clearInterval(authorMode.tickHandle); authorMode.tickHandle = null; }
+    if (authorMode.cdHandle) { clearInterval(authorMode.cdHandle); authorMode.cdHandle = null; }
+  }
+
+  function stepSharedAuthorTick() {
+    if (!run || !isPrivileged() || !authorMode.active || !authorMode.running) return;
+    if (authorMode.timerEndsAt && Date.now() >= authorMode.timerEndsAt) {
+      if (isAuthor()) stopAuthorEngine(true);
+      else {
+        clearAuthorTimers();
+        authorMode.running = false;
+        liveData.debit = 0; liveData.vbat = 0; liveData.rpmShaft = 0; liveData.rpmGen = 0;
+        liveData.daya = 0; liveData.bessSoc = 0; liveData.online = false;
+        renderTelemetry(false);
+      }
+      return;
+    }
+    var slot = Math.floor(Date.now() / Math.max(300, authorMode.intervalMs));
+    if (slot === authorMode.lastSlot) return;
+    authorMode.lastSlot = slot;
+
+    var sample = computeAuthorSampleAtSlot(slot, authorMode);
     liveData.debit = sample.debit;
     liveData.vbat = sample.vbat;
     liveData.rpmShaft = sample.rpmShaft;
@@ -1886,7 +1937,7 @@
       op_s: Math.round(liveData.opS)
     });
 
-    if ($('auLiveTxt')) {
+    if (isAuthor() && $('auLiveTxt')) {
       $('auLiveTxt').textContent =
         'Poros ' + sample.rpmShaft + ' RPM · Gen ' + sample.rpmGen + ' RPM · Q ' + sample.debit.toFixed(2) +
         ' L/s · V ' + sample.vbat.toFixed(2) + ' V · P ' + sample.daya.toFixed(2) + ' W';
@@ -1894,9 +1945,106 @@
     renderTelemetry(true);
   }
 
-  function clearAuthorTimers() {
+  function ensureSharedAuthorTickLoop() {
     if (authorMode.tickHandle) { clearInterval(authorMode.tickHandle); authorMode.tickHandle = null; }
+    if (!authorMode.active || !authorMode.running) return;
+    authorMode.lastSlot = -1;
+    stepSharedAuthorTick();
+    authorMode.tickHandle = setInterval(stepSharedAuthorTick, Math.max(300, Math.min(authorMode.intervalMs, 500)));
+  }
+
+  function ensureAuthorCountdownUi() {
     if (authorMode.cdHandle) { clearInterval(authorMode.cdHandle); authorMode.cdHandle = null; }
+    if (!isAuthor() || !authorMode.active || !authorMode.running) return;
+    if (authorMode.timerEndsAt > 0) {
+      var updateCd = function () {
+        var leftSec = (authorMode.timerEndsAt - Date.now()) / 1000;
+        if (leftSec <= 0) { stopAuthorEngine(true); return; }
+        if ($('auCountdown')) $('auCountdown').textContent = 'Sisa: ' + fmtSecMmSs(leftSec);
+      };
+      updateCd();
+      authorMode.cdHandle = setInterval(updateCd, 250);
+    } else if ($('auCountdown')) {
+      $('auCountdown').textContent = 'Sisa: ∞';
+    }
+  }
+
+  function syncAuthorOverrideFromDb(populateInputs) {
+    var url = SUPA_URL + '/rest/v1/author_override?id=eq.main&select=active,running,rpm_min,rpm_max,v_max,interval_ms,timer_ends_at,updated_at&limit=1';
+    return fetch(url, { headers: { apikey: PUB_KEY, Accept: 'application/json' }, cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        if (!Array.isArray(rows) || !rows.length) return authorMode.active;
+        var row = rows[0];
+        var stamp = String(row.updated_at || '') + '|' + String(row.active) + '|' + String(row.running);
+        var endsAt = row.timer_ends_at ? Date.parse(row.timer_ends_at) : 0;
+        var expired = endsAt > 0 && Date.now() >= endsAt;
+        var nextActive = !!row.active;
+        var nextRunning = nextActive && !!row.running && !expired;
+
+        var changed = (stamp !== authorMode.lastDbStamp) || (nextActive !== authorMode.active) || (nextRunning !== authorMode.running);
+        authorMode.lastDbStamp = stamp;
+        authorMode.rpmMin = clampNum(row.rpm_min, 10, 600, 157);
+        authorMode.rpmMax = Math.max(authorMode.rpmMin + 5, clampNum(row.rpm_max, 20, 800, 300));
+        authorMode.vMax = clampNum(row.v_max, 0.5, 24.0, 2.0);
+        authorMode.intervalMs = Math.round(clampNum(row.interval_ms, 300, 5000, 1000));
+        authorMode.timerEndsAt = nextRunning ? endsAt : 0;
+
+        if (populateInputs && isAuthor()) {
+          if ($('auRpmMin')) $('auRpmMin').value = String(authorMode.rpmMin);
+          if ($('auRpmMax')) $('auRpmMax').value = String(authorMode.rpmMax);
+          if ($('auVMax')) $('auVMax').value = authorMode.vMax.toFixed(2);
+          if ($('auInterval')) $('auInterval').value = (authorMode.intervalMs / 1000).toFixed(1);
+          updateAuthorMathPreview();
+        }
+
+        if (nextActive && nextRunning) {
+          var wasRunning = authorMode.active && authorMode.running;
+          authorMode.active = true;
+          authorMode.running = true;
+          if (!wasRunning || changed || !authorMode.tickHandle) {
+            if (!wasRunning) {
+              K.forEach(function (k) { hist[k] = []; });
+              peakStats.debit = 0; peakStats.rpmGen = 0; peakStats.daya = 0;
+            }
+            ensureSharedAuthorTickLoop();
+            ensureAuthorCountdownUi();
+            syncAuthorUi();
+          }
+          return true;
+        }
+
+        if (nextActive && !nextRunning) {
+          authorMode.active = true;
+          authorMode.running = false;
+          clearAuthorTimers();
+          if (changed || liveData.online) {
+            liveData.debit = 0; liveData.vbat = 0; liveData.rpmShaft = 0; liveData.rpmGen = 0;
+            liveData.daya = 0; liveData.bessSoc = 0; liveData.online = false;
+            renderTelemetry(false);
+            if (isAuthor() && expired) {
+              saveAuthorOverrideToDb({ active: true, running: false, timer_ends_at: null });
+              if ($('auCountdown')) $('auCountdown').textContent = 'Waktu Habis (Stop)';
+              if ($('auLiveTxt')) $('auLiveTxt').textContent = 'Otomatis berhenti — timer selesai.';
+            }
+            syncAuthorUi();
+          }
+          return true;
+        }
+
+        // Not active -> real ESP32 mode
+        if (authorMode.active) {
+          authorMode.active = false;
+          authorMode.running = false;
+          authorMode.timerEndsAt = 0;
+          clearAuthorTimers();
+          K.forEach(function (k) { hist[k] = []; });
+          espHistoryLoaded = false;
+          syncAuthorUi();
+        }
+        return false;
+      })
+      .catch(function () { return authorMode.active; });
   }
 
   function startAuthorEngine() {
@@ -1909,38 +2057,37 @@
     run = true;
     if ($('dpause')) $('dpause').textContent = 'Jeda';
 
-    // Reset history cleanly on fresh start so the 60s curve tracks the new mathematical range
     K.forEach(function (k) { hist[k] = []; });
     peakStats.debit = 0; peakStats.rpmGen = 0; peakStats.daya = 0;
 
-    if (authorMode.timerTotalSec > 0) {
-      authorMode.timerEndsAt = Date.now() + authorMode.timerTotalSec * 1000;
-      if ($('auCountdown')) $('auCountdown').textContent = 'Sisa: ' + fmtSecMmSs(authorMode.timerTotalSec);
-      authorMode.cdHandle = setInterval(function () {
-        var leftSec = (authorMode.timerEndsAt - Date.now()) / 1000;
-        if (leftSec <= 0) {
-          stopAuthorEngine(true);
-          return;
-        }
-        if ($('auCountdown')) $('auCountdown').textContent = 'Sisa: ' + fmtSecMmSs(leftSec);
-      }, 250);
-    } else {
-      authorMode.timerEndsAt = 0;
-      if ($('auCountdown')) $('auCountdown').textContent = 'Sisa: ∞';
-    }
+    authorMode.timerEndsAt = authorMode.timerTotalSec > 0
+      ? (Date.now() + authorMode.timerTotalSec * 1000)
+      : 0;
+
+    saveAuthorOverrideToDb({
+      active: true,
+      running: true,
+      rpm_min: authorMode.rpmMin,
+      rpm_max: authorMode.rpmMax,
+      v_max: authorMode.vMax,
+      interval_ms: authorMode.intervalMs,
+      timer_ends_at: authorMode.timerEndsAt ? new Date(authorMode.timerEndsAt).toISOString() : null
+    });
 
     logEvt('Mode Author aktif (RPM ' + Math.round(authorMode.rpmMin) + '–' + Math.round(authorMode.rpmMax) + ', V maks ' + authorMode.vMax.toFixed(2) + ' V)', 'o');
     pushClockEvent('sensor', 'Mode Author aktif · Rekayasa matematis berjalan', 'Author', 'is-live', Date.now());
     syncAuthorUi();
-    stepAuthorEngine();
-    authorMode.tickHandle = setInterval(stepAuthorEngine, authorMode.intervalMs);
+    ensureSharedAuthorTickLoop();
+    ensureAuthorCountdownUi();
   }
 
   function stopAuthorEngine(byTimer) {
+    if (!isAuthor()) return;
     clearAuthorTimers();
     authorMode.running = false;
     authorMode.timerEndsAt = 0;
     if (authorMode.active) {
+      saveAuthorOverrideToDb({ active: true, running: false, timer_ends_at: null });
       liveData.debit = 0; liveData.vbat = 0; liveData.rpmShaft = 0; liveData.rpmGen = 0;
       liveData.daya = 0; liveData.bessSoc = 0; liveData.online = false;
       renderTelemetry(false);
@@ -1953,11 +2100,13 @@
   }
 
   function disableAuthorMode(silent) {
+    if (!isAuthor()) return;
     clearAuthorTimers();
     var wasActive = authorMode.active;
     authorMode.active = false;
     authorMode.running = false;
     authorMode.timerEndsAt = 0;
+    saveAuthorOverrideToDb({ active: false, running: false, timer_ends_at: null });
     if ($('kdAuthorModal')) $('kdAuthorModal').hidden = true;
     if ($('auCountdown')) $('auCountdown').textContent = 'Sisa: --:--';
     if ($('auLiveTxt')) $('auLiveTxt').textContent = 'Mode Author nonaktif · Menggunakan sensor ESP32 asli.';
@@ -1979,8 +2128,10 @@
     if (!isAuthor()) return;
     var ov = $('kdAuthorModal');
     if (!ov) return;
-    updateAuthorMathPreview();
-    syncAuthorUi();
+    syncAuthorOverrideFromDb(true).then(function () {
+      updateAuthorMathPreview();
+      syncAuthorUi();
+    });
     ov.hidden = false;
   }
 
