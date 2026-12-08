@@ -1929,7 +1929,7 @@
           var ok = r.ok && Array.isArray(rows) && rows.length > 0;
           if (ok) {
             var saved = rows[0];
-            authorMode.lastDbStamp = String(saved.updated_at || '') + '|' + String(saved.active) + '|' + String(saved.running) + '|' + String(saved.pwr_auto) + '|' + String(saved.pwr_max);
+            authorMode.lastDbStamp = [saved.updated_at, saved.active, saved.running, saved.rpm_min, saved.rpm_max, saved.v_max, saved.pwr_auto, saved.pwr_min, saved.pwr_max, saved.interval_ms].join('|');
             setAuthorSyncBadge(saved.active ? 'Tersinkron ke semua role ✓' : 'Mode ESP32 asli aktif ✓', false);
           } else {
             setAuthorSyncBadge('Gagal sinkron ke server (' + r.status + ')', true);
@@ -2061,7 +2061,7 @@
         }
         if (!Array.isArray(rows) || !rows.length) return authorMode.active;
         var row = rows[0];
-        var stamp = String(row.updated_at || '') + '|' + String(row.active) + '|' + String(row.running) + '|' + String(row.pwr_auto) + '|' + String(row.pwr_max);
+        var stamp = [row.updated_at, row.active, row.running, row.rpm_min, row.rpm_max, row.v_max, row.pwr_auto, row.pwr_min, row.pwr_max, row.interval_ms].join('|');
         var endsAt = row.timer_ends_at ? Date.parse(row.timer_ends_at) : 0;
         var expired = endsAt > 0 && Date.now() >= endsAt;
         var nextActive = !!row.active;
@@ -2200,7 +2200,7 @@
     authorMode.active = false;
     authorMode.running = false;
     authorMode.timerEndsAt = 0;
-    saveAuthorOverrideToDb({ active: false, running: false, timer_ends_at: null });
+    saveAuthorOverrideToDb({ active: false, running: false, pwr_auto: true, timer_ends_at: null });
     if ($('kdAuthorModal')) $('kdAuthorModal').hidden = true;
     if ($('auCountdown')) $('auCountdown').textContent = 'Sisa: --:--';
     if ($('auLiveTxt')) $('auLiveTxt').textContent = 'Mode Author nonaktif · Menggunakan sensor ESP32 asli.';
