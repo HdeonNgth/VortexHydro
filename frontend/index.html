@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="styles/main.css?v=48">
+  <link rel="stylesheet" href="styles/main.css?v=49">
 </head>
 <body>
   <!-- Fixed Pure WebGL2 Metaball Water Fluid Background (Behind All Content) -->
@@ -1785,6 +1785,36 @@
             </label>
           </div>
 
+          <!-- Rekayasa Keluaran Generator (Daya Output Watt) -->
+          <div class="kd-au-pwr">
+            <div class="kd-au-timer__top">
+              <div>
+                <strong>Rekayasa Keluaran Generator (Daya Output)</strong>
+                <small>Ikuti Hukum Ohm (V²/R) otomatis atau atur rentang daya Watt kustom</small>
+              </div>
+              <div class="kd-au-presets" id="auPwrModeGroup">
+                <button type="button" class="dpill is-on" data-au-pmode="auto">Otomatis (V²/R)</button>
+                <button type="button" class="dpill" data-au-pmode="custom">Kustom Daya (W)</button>
+              </div>
+            </div>
+            <div class="kd-au-grid">
+              <label class="kd-au-field">
+                <span>Keluaran Generator Minimum</span>
+                <div class="kd-au-inwrap">
+                  <input type="number" id="auPwrMin" value="0.34" min="0" max="500" step="0.05">
+                  <em>Watt</em>
+                </div>
+              </label>
+              <label class="kd-au-field">
+                <span>Keluaran Generator Maksimum</span>
+                <div class="kd-au-inwrap">
+                  <input type="number" id="auPwrMax" value="1.25" min="0.05" max="500" step="0.05">
+                  <em>Watt</em>
+                </div>
+              </label>
+            </div>
+          </div>
+
           <!-- Pengatur Waktu (Timer Otomatis) -->
           <div class="kd-au-timer">
             <div class="kd-au-timer__top">
@@ -1827,6 +1857,7 @@
           <!-- Live Readout Bar -->
           <div class="kd-au-live" id="auLiveStrip">
             <span>Live: <b id="auLiveTxt">Menunggu aktivasi Mode Author…</b></span>
+            <small class="kd-au-sync" id="auSyncBadge">Sinkron semua role: Siaga</small>
           </div>
         </div>
 
@@ -2041,7 +2072,7 @@
   <script src="js/lib/three.min.js"></script>
   <script src="js/hero-liquid.js?v=12"></script>
   <script src="js/app.js?v=36"></script>
-  <script src="js/dashboard.js?v=17"></script>
+  <script src="js/dashboard.js?v=18"></script>
   <script src="js/i18n.js?v=24"></script>
   <script src="js/ai-assistant.js?v=15" defer></script>
 </body>

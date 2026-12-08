@@ -1580,12 +1580,12 @@
   }
 
   function loadEspHistory() {
-    if (!isPrivileged()) return Promise.resolve();
+    if (!isPrivileged() || authorMode.active) return Promise.resolve();
     var url = SUPA_URL + '/rest/v1/telemetry_log?select=id,ts,debit,vbat,rpm_shaft,rpm_gen,out_peak_w&order=id.desc&limit=' + N;
     return fetch(url, { headers: supaRestHeaders(), cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (rows) {
-        if (!Array.isArray(rows) || !rows.length) return;
+        if (authorMode.active || !Array.isArray(rows) || !rows.length) return;
         rows.reverse();
         K.forEach(function (k) { hist[k] = []; });
         rows.forEach(function (row) {
@@ -1684,12 +1684,20 @@
   function startEspPolling() {
     if (timer) { clearInterval(timer); timer = null; }
     if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
-    if (!espHistoryLoaded) {
-      loadEspHistory().then(function () { pollEspLive(); });
-    } else {
-      pollEspLive();
-    }
+    if (authorMode.syncHandle) { clearInterval(authorMode.syncHandle); authorMode.syncHandle = null; }
+    syncAuthorOverrideFromDb(isAuthor()).then(function (overrideActive) {
+      if (!overrideActive) {
+        if (!espHistoryLoaded) {
+          loadEspHistory().then(function () { pollEspLive(); });
+        } else {
+          pollEspLive();
+        }
+      }
+    });
     loadFiveMinReports();
+    authorMode.syncHandle = setInterval(function () {
+      if (isPrivileged() && location.hash === '#dashboard') syncAuthorOverrideFromDb(false);
+    }, 1500);
     timer = setInterval(pollEspLive, 1500);
     clockTimer = setInterval(tickCountdownAndClock, 1000);
     tickCountdownAndClock();
@@ -1760,11 +1768,17 @@
     rpmMin: 157,
     rpmMax: 300,
     vMax: 2.0,
+    pwrAuto: true,
+    pwrMin: 0.34,
+    pwrMax: 1.25,
     intervalMs: 1000,
     timerTotalSec: 0,
     timerEndsAt: 0,
     lastSlot: -1,
     lastDbStamp: '',
+    savePending: false,
+    graceUntil: 0,
+    syncHandle: null,
     tickHandle: null,
     cdHandle: null
   };
@@ -1781,6 +1795,14 @@
     return (x - Math.floor(x)) - 0.5;
   }
 
+  function syncPwrModeButtons() {
+    var grp = $('auPwrModeGroup');
+    if (!grp) return;
+    grp.querySelectorAll('button[data-au-pmode]').forEach(function (b) {
+      b.classList.toggle('is-on', (b.getAttribute('data-au-pmode') === 'auto') === authorMode.pwrAuto);
+    });
+  }
+
   function readAuthorInputs() {
     var rMin = clampNum($('auRpmMin') && $('auRpmMin').value, 10, 600, 157);
     var rMax = clampNum($('auRpmMax') && $('auRpmMax').value, 20, 800, 300);
@@ -1793,6 +1815,20 @@
     authorMode.vMax = vMax;
     authorMode.intervalMs = Math.round(ivSec * 1000);
     authorMode.timerTotalSec = tSec;
+
+    if (authorMode.pwrAuto) {
+      var vMinCalc = Math.min(vMax, vMax * (rMin / Math.max(rMax, 1)));
+      authorMode.pwrMin = Number(((vMinCalc * vMinCalc) / AUTHOR_LOAD_OHM).toFixed(2));
+      authorMode.pwrMax = Number(((vMax * vMax) / AUTHOR_LOAD_OHM).toFixed(2));
+      if ($('auPwrMin')) $('auPwrMin').value = authorMode.pwrMin.toFixed(2);
+      if ($('auPwrMax')) $('auPwrMax').value = authorMode.pwrMax.toFixed(2);
+    } else {
+      var pMin = clampNum($('auPwrMin') && $('auPwrMin').value, 0, 500, 0.34);
+      var pMax = clampNum($('auPwrMax') && $('auPwrMax').value, 0.05, 500, 1.25);
+      if (pMax < pMin + 0.05) pMax = Number((pMin + 0.05).toFixed(2));
+      authorMode.pwrMin = pMin;
+      authorMode.pwrMax = pMax;
+    }
     return authorMode;
   }
 
@@ -1816,9 +1852,18 @@
     var emfWave = 0.94 + 0.06 * (0.5 + 0.5 * Math.sin(ph * 2.3 + 1.1)) + slotHash(slot, 4) * 0.04;
     var vbat = Math.max(0.05, Math.min(cfg.vMax, cfg.vMax * (rpmShaft / Math.max(cfg.rpmMax, 1)) * emfWave));
 
-    // Electrical output power via Ohm's law P = V^2 / R_load
-    var powerNoise = 1 + slotHash(slot, 5) * 0.03;
-    var daya = Math.max(0, ((vbat * vbat) / AUTHOR_LOAD_OHM) * powerNoise);
+    // Generator electrical output power: Ohm's law (auto) OR engineered custom Watt range [pwrMin, pwrMax]
+    var daya;
+    if (cfg.pwrAuto !== false) {
+      var powerNoise = 1 + slotHash(slot, 5) * 0.03;
+      daya = Math.max(0, ((vbat * vbat) / AUTHOR_LOAD_OHM) * powerNoise);
+    } else {
+      var pSpan = Math.max(0.05, cfg.pwrMax - cfg.pwrMin);
+      var pNoise = slotHash(slot, 5) * 0.08;
+      var pNorm = Math.max(0, Math.min(1, norm + pNoise));
+      daya = Math.max(cfg.pwrMin, Math.min(cfg.pwrMax, cfg.pwrMin + pSpan * pNorm));
+    }
+
     var soc = Math.max(0, Math.min(100, Math.round((vbat / Math.max(cfg.vMax, 0.1)) * 100)));
 
     return {
@@ -1833,19 +1878,69 @@
 
   function updateAuthorMathPreview() {
     var cfg = readAuthorInputs();
+    syncPwrModeButtons();
     var genMin = Math.round(cfg.rpmMin * AUTHOR_PULLEY_RATIO);
     var genMax = Math.round(cfg.rpmMax * AUTHOR_PULLEY_RATIO);
     var qMin = (cfg.rpmMin / 300) * 0.65;
     var qMax = (cfg.rpmMax / 300) * 0.65;
     var vMin = Math.min(cfg.vMax, cfg.vMax * (cfg.rpmMin / Math.max(cfg.rpmMax, 1)));
     var vMaxVal = cfg.vMax;
-    var pMin = (vMin * vMin) / AUTHOR_LOAD_OHM;
-    var pMax = (vMaxVal * vMaxVal) / AUTHOR_LOAD_OHM;
+    var pMin = cfg.pwrMin;
+    var pMax = cfg.pwrMax;
     if ($('auPrevShaft')) $('auPrevShaft').textContent = Math.round(cfg.rpmMin) + ' – ' + Math.round(cfg.rpmMax);
     if ($('auPrevGen')) $('auPrevGen').textContent = genMin + ' – ' + genMax;
     if ($('auPrevDebit')) $('auPrevDebit').textContent = qMin.toFixed(2) + ' – ' + qMax.toFixed(2) + ' L/s';
     if ($('auPrevVolt')) $('auPrevVolt').textContent = vMin.toFixed(2) + ' – ' + vMaxVal.toFixed(2) + ' V';
     if ($('auPrevPower')) $('auPrevPower').textContent = pMin.toFixed(2) + ' – ' + pMax.toFixed(2) + ' W';
+  }
+
+  function setAuthorSyncBadge(msg, isErr) {
+    var b = $('auSyncBadge');
+    if (!b) return;
+    b.textContent = msg;
+    b.classList.toggle('is-err', !!isErr);
+  }
+
+  function saveAuthorOverrideToDb(patch) {
+    if (!isAuthor()) return Promise.resolve(false);
+    authorMode.savePending = true;
+    authorMode.graceUntil = Date.now() + 2600;
+    setAuthorSyncBadge('Menyinkronkan ke semua role…', false);
+    return getValidAdminJwt().then(function (jwt) {
+      if (!jwt) {
+        authorMode.savePending = false;
+        setAuthorSyncBadge('Sesi Author kedaluwarsa — login ulang', true);
+        return false;
+      }
+      var payload = Object.assign({ id: 'main', updated_at: new Date().toISOString() }, patch);
+      return fetch(SUPA_URL + '/rest/v1/author_override?on_conflict=id', {
+        method: 'POST',
+        headers: {
+          apikey: PUB_KEY,
+          Authorization: 'Bearer ' + jwt,
+          'Content-Type': 'application/json',
+          Prefer: 'resolution=merge-duplicates,return=representation'
+        },
+        body: JSON.stringify(payload)
+      }).then(function (r) {
+        return r.json().catch(function () { return []; }).then(function (rows) {
+          var ok = r.ok && Array.isArray(rows) && rows.length > 0;
+          if (ok) {
+            var saved = rows[0];
+            authorMode.lastDbStamp = String(saved.updated_at || '') + '|' + String(saved.active) + '|' + String(saved.running) + '|' + String(saved.pwr_auto) + '|' + String(saved.pwr_max);
+            setAuthorSyncBadge(saved.active ? 'Tersinkron ke semua role ✓' : 'Mode ESP32 asli aktif ✓', false);
+          } else {
+            setAuthorSyncBadge('Gagal sinkron ke server (' + r.status + ')', true);
+          }
+          return ok;
+        });
+      }).catch(function () {
+        setAuthorSyncBadge('Gagal sinkron (jaringan)', true);
+        return false;
+      }).finally(function () {
+        authorMode.savePending = false;
+      });
+    });
   }
 
   function syncAuthorUi() {
@@ -1874,24 +1969,6 @@
     var m = Math.floor(s / 60);
     var r = s % 60;
     return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
-  }
-
-  function saveAuthorOverrideToDb(patch) {
-    if (!isAuthor()) return Promise.resolve(false);
-    return getValidAdminJwt().then(function (jwt) {
-      if (!jwt) return false;
-      var payload = Object.assign({ updated_at: new Date().toISOString() }, patch);
-      return fetch(SUPA_URL + '/rest/v1/author_override?id=eq.main', {
-        method: 'PATCH',
-        headers: {
-          apikey: PUB_KEY,
-          Authorization: 'Bearer ' + jwt,
-          'Content-Type': 'application/json',
-          Prefer: 'return=minimal'
-        },
-        body: JSON.stringify(payload)
-      }).then(function (r) { return r.ok; }).catch(function () { return false; });
-    });
   }
 
   function clearAuthorTimers() {
@@ -1970,13 +2047,19 @@
   }
 
   function syncAuthorOverrideFromDb(populateInputs) {
-    var url = SUPA_URL + '/rest/v1/author_override?id=eq.main&select=active,running,rpm_min,rpm_max,v_max,interval_ms,timer_ends_at,updated_at&limit=1';
+    if (authorMode.savePending || (!populateInputs && Date.now() < authorMode.graceUntil)) {
+      return Promise.resolve(authorMode.active);
+    }
+    var url = SUPA_URL + '/rest/v1/author_override?id=eq.main&select=active,running,rpm_min,rpm_max,v_max,pwr_auto,pwr_min,pwr_max,interval_ms,timer_ends_at,updated_at&limit=1';
     return fetch(url, { headers: { apikey: PUB_KEY, Accept: 'application/json' }, cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (rows) {
+        if (authorMode.savePending || (!populateInputs && Date.now() < authorMode.graceUntil)) {
+          return authorMode.active;
+        }
         if (!Array.isArray(rows) || !rows.length) return authorMode.active;
         var row = rows[0];
-        var stamp = String(row.updated_at || '') + '|' + String(row.active) + '|' + String(row.running);
+        var stamp = String(row.updated_at || '') + '|' + String(row.active) + '|' + String(row.running) + '|' + String(row.pwr_auto) + '|' + String(row.pwr_max);
         var endsAt = row.timer_ends_at ? Date.parse(row.timer_ends_at) : 0;
         var expired = endsAt > 0 && Date.now() >= endsAt;
         var nextActive = !!row.active;
@@ -1987,6 +2070,9 @@
         authorMode.rpmMin = clampNum(row.rpm_min, 10, 600, 157);
         authorMode.rpmMax = Math.max(authorMode.rpmMin + 5, clampNum(row.rpm_max, 20, 800, 300));
         authorMode.vMax = clampNum(row.v_max, 0.5, 24.0, 2.0);
+        authorMode.pwrAuto = row.pwr_auto !== false;
+        authorMode.pwrMin = clampNum(row.pwr_min, 0, 500, 0.34);
+        authorMode.pwrMax = Math.max(authorMode.pwrMin + 0.05, clampNum(row.pwr_max, 0.05, 500, 1.25));
         authorMode.intervalMs = Math.round(clampNum(row.interval_ms, 300, 5000, 1000));
         authorMode.timerEndsAt = nextRunning ? endsAt : 0;
 
@@ -1994,7 +2080,10 @@
           if ($('auRpmMin')) $('auRpmMin').value = String(authorMode.rpmMin);
           if ($('auRpmMax')) $('auRpmMax').value = String(authorMode.rpmMax);
           if ($('auVMax')) $('auVMax').value = authorMode.vMax.toFixed(2);
+          if ($('auPwrMin')) $('auPwrMin').value = authorMode.pwrMin.toFixed(2);
+          if ($('auPwrMax')) $('auPwrMax').value = authorMode.pwrMax.toFixed(2);
           if ($('auInterval')) $('auInterval').value = (authorMode.intervalMs / 1000).toFixed(1);
+          syncPwrModeButtons();
           updateAuthorMathPreview();
         }
 
@@ -2070,6 +2159,9 @@
       rpm_min: authorMode.rpmMin,
       rpm_max: authorMode.rpmMax,
       v_max: authorMode.vMax,
+      pwr_auto: authorMode.pwrAuto,
+      pwr_min: authorMode.pwrMin,
+      pwr_max: authorMode.pwrMax,
       interval_ms: authorMode.intervalMs,
       timer_ends_at: authorMode.timerEndsAt ? new Date(authorMode.timerEndsAt).toISOString() : null
     });
@@ -2149,6 +2241,21 @@
     var el = $(id);
     if (el) el.addEventListener('input', updateAuthorMathPreview);
   });
+  ['auPwrMin', 'auPwrMax'].forEach(function (id) {
+    var el = $(id);
+    if (el) el.addEventListener('input', function () {
+      authorMode.pwrAuto = false;
+      updateAuthorMathPreview();
+    });
+  });
+  if ($('auPwrModeGroup')) {
+    $('auPwrModeGroup').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-au-pmode]');
+      if (!b) return;
+      authorMode.pwrAuto = b.getAttribute('data-au-pmode') === 'auto';
+      updateAuthorMathPreview();
+    });
+  }
   if ($('auTimerPresets')) {
     $('auTimerPresets').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-au-sec]');
@@ -2190,6 +2297,8 @@
       closeAuthorModal();
       if (timer) { clearInterval(timer); timer = null; }
       if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+      if (authorMode.syncHandle) { clearInterval(authorMode.syncHandle); authorMode.syncHandle = null; }
+      clearAuthorTimers();
     }
   }
 

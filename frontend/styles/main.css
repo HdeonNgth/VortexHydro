@@ -5791,12 +5791,26 @@ html[data-theme="dark"] .exp-card__pill { background: var(--blue); }
 .kd-au-inwrap--sm { width: 112px; height: 36px; flex-shrink: 0; }
 
 .kd-au-timer,
+.kd-au-pwr,
 .kd-au-math {
   padding: 16px 18px;
   border-radius: 18px;
   background: var(--bg);
   border: 1px solid var(--line);
 }
+.kd-au-live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.kd-au-sync {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #059669;
+}
+.kd-au-sync.is-err { color: #DC2626; }
 .kd-au-timer__top,
 .kd-au-math__head {
   display: flex;
