@@ -218,7 +218,9 @@
 
   function performAdminLogout() {
     clearAuthorTimers();
+    if (authorMode.syncHandle) { clearInterval(authorMode.syncHandle); authorMode.syncHandle = null; }
     if ($('kdAuthorModal')) $('kdAuthorModal').hidden = true;
+    kdEvents = [];
     var tok = authState.session && authState.session.access_token;
     wipeAdminSession(tok);
     setState({ authenticated: false, role: 'guest', email: '', displayName: '', session: null });
