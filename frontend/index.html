@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="styles/main.css?v=47">
+  <link rel="stylesheet" href="styles/main.css?v=48">
 </head>
 <body>
   <!-- Fixed Pure WebGL2 Metaball Water Fluid Background (Behind All Content) -->
@@ -1243,6 +1243,10 @@
             <button class="dpill" id="dpause" type="button" title="Jeda atau lanjutkan pembaruan live">Jeda</button>
             <button class="dpill" type="button" data-theme-toggle aria-label="Ganti tema">Tema</button>
             <button class="kd-cta" id="kdSnapNow" type="button">+ Laporan 5m</button>
+            <button class="kd-author-dot" id="kdAuthorTrigger" type="button" data-author-only hidden title="Pengaturan Rekayasa Author (Ctrl+Shift+A)" aria-label="Pengaturan Rekayasa Author">
+              <span class="kd-author-dot__led" id="kdAuthorLed"></span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+            </button>
             <div class="dtop__acc">
               <span class="dtop__av dtop__av--logo" id="dav" title="Profil Administrator PLT Mikro-Hidro" aria-hidden="true">
                 <svg class="vxlogo__svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1731,6 +1735,108 @@
         </section>
       </div>
     </div>
+
+    <!-- Author-Only Engineering Parameter Modal (Dashboard Kestrel Style · Hidden for Non-Author) -->
+    <div class="kd-au-ov" id="kdAuthorModal" data-author-only hidden role="dialog" aria-modal="true" aria-labelledby="kdAuTitle">
+      <div class="kd-au-card">
+        <header class="kd-au-head">
+          <div>
+            <div class="kd-au-badges">
+              <span class="kd-au-role">ROLE · AUTHOR</span>
+              <span class="kd-au-state" id="auModeState">MODE ESP32 ASLI</span>
+            </div>
+            <h2 id="kdAuTitle">Pengaturan Rekayasa Parameter</h2>
+            <p class="kd-au-sub">Atur kisaran RPM poros &amp; batas tegangan. Seluruh parameter lain dihitung otomatis secara matematis dan berfluktuasi alami.</p>
+          </div>
+          <button type="button" class="kd-au-x" id="auCloseBtn" aria-label="Tutup jendela">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </header>
+
+        <div class="kd-au-body">
+          <div class="kd-au-grid">
+            <label class="kd-au-field">
+              <span>RPM Poros Minimum</span>
+              <div class="kd-au-inwrap">
+                <input type="number" id="auRpmMin" value="157" min="10" max="600" step="1">
+                <em>RPM</em>
+              </div>
+            </label>
+            <label class="kd-au-field">
+              <span>RPM Poros Maksimum</span>
+              <div class="kd-au-inwrap">
+                <input type="number" id="auRpmMax" value="300" min="20" max="800" step="1">
+                <em>RPM</em>
+              </div>
+            </label>
+            <label class="kd-au-field">
+              <span>Batas Tegangan Maksimal</span>
+              <div class="kd-au-inwrap">
+                <input type="number" id="auVMax" value="2.00" min="0.50" max="24.00" step="0.10">
+                <em>Volt</em>
+              </div>
+            </label>
+            <label class="kd-au-field">
+              <span>Interval Fluktuasi</span>
+              <div class="kd-au-inwrap">
+                <input type="number" id="auInterval" value="1.0" min="0.3" max="5.0" step="0.1">
+                <em>detik</em>
+              </div>
+            </label>
+          </div>
+
+          <!-- Pengatur Waktu (Timer Otomatis) -->
+          <div class="kd-au-timer">
+            <div class="kd-au-timer__top">
+              <div>
+                <strong>Pengatur Waktu Otomatis</strong>
+                <small>Otomatis berhenti saat waktu habis (0 = jalan terus hingga Stop)</small>
+              </div>
+              <span class="kd-au-countdown" id="auCountdown">Sisa: --:--</span>
+            </div>
+            <div class="kd-au-timer__controls">
+              <div class="kd-au-presets" id="auTimerPresets">
+                <button type="button" class="dpill is-on" data-au-sec="0">Tanpa Batas</button>
+                <button type="button" class="dpill" data-au-sec="30">30 dtk</button>
+                <button type="button" class="dpill" data-au-sec="60">1 mnt</button>
+                <button type="button" class="dpill" data-au-sec="180">3 mnt</button>
+                <button type="button" class="dpill" data-au-sec="300">5 mnt</button>
+              </div>
+              <div class="kd-au-inwrap kd-au-inwrap--sm">
+                <input type="number" id="auTimerSec" value="0" min="0" max="7200" step="5" aria-label="Durasi timer dalam detik">
+                <em>dtk</em>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pratinjau Perhitungan Matematis Real-Time -->
+          <div class="kd-au-math">
+            <div class="kd-au-math__head">
+              <strong>Pratinjau Perhitungan Matematis</strong>
+              <small>Rasio Pulley 2.5× · Beban R = 3.2 Ω</small>
+            </div>
+            <div class="kd-au-math__grid" id="auMathPreview">
+              <div><small>RPM Poros</small><b id="auPrevShaft">157 – 300</b></div>
+              <div><small>RPM Generator</small><b id="auPrevGen">393 – 750</b></div>
+              <div><small>Debit Air (Q)</small><b id="auPrevDebit">0.34 – 0.65 L/s</b></div>
+              <div><small>Tegangan (V)</small><b id="auPrevVolt">1.05 – 2.00 V</b></div>
+              <div><small>Daya (P = V²/R)</small><b id="auPrevPower">0.34 – 1.25 W</b></div>
+            </div>
+          </div>
+
+          <!-- Live Readout Bar -->
+          <div class="kd-au-live" id="auLiveStrip">
+            <span>Live: <b id="auLiveTxt">Menunggu aktivasi Mode Author…</b></span>
+          </div>
+        </div>
+
+        <footer class="kd-au-foot">
+          <button type="button" class="kd-cta kd-au-btn--start" id="auStartBtn">▶ Mulai Rekayasa</button>
+          <button type="button" class="dpill kd-au-btn--stop" id="auStopBtn">■ Stop</button>
+          <button type="button" class="dpill kd-au-btn--esp" id="auEspBtn">⟲ Matikan &amp; Kembali ke ESP32 Asli</button>
+        </footer>
+      </div>
+    </div>
   </main>
 
   <!-- Footer -->
@@ -1935,7 +2041,7 @@
   <script src="js/lib/three.min.js"></script>
   <script src="js/hero-liquid.js?v=12"></script>
   <script src="js/app.js?v=36"></script>
-  <script src="js/dashboard.js?v=15"></script>
+  <script src="js/dashboard.js?v=16"></script>
   <script src="js/i18n.js?v=24"></script>
   <script src="js/ai-assistant.js?v=15" defer></script>
 </body>

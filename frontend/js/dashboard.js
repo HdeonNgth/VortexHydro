@@ -140,10 +140,10 @@
   adminForm.appendChild(statusEl);
 
   var emailField = make('div', 'vx-auth__field');
-  var emailLbl = make('label', 'vx-auth__label', 'Email Administrator'); emailLbl.htmlFor = 'vx-auth-email';
+  var emailLbl = make('label', 'vx-auth__label', 'Email / Username'); emailLbl.htmlFor = 'vx-auth-email';
   var emailInput = make('input', 'vx-auth__input');
-  emailInput.id = 'vx-auth-email'; emailInput.type = 'email'; emailInput.required = true;
-  emailInput.autocomplete = 'email'; emailInput.placeholder = 'admin@vortexhydro.app';
+  emailInput.id = 'vx-auth-email'; emailInput.type = 'text'; emailInput.required = true;
+  emailInput.autocomplete = 'username'; emailInput.placeholder = 'admin@plt-mikro-hidro.app';
   emailField.appendChild(emailLbl); emailField.appendChild(emailInput);
   adminForm.appendChild(emailField);
 
@@ -168,14 +168,29 @@
   adminForm.appendChild(actions);
   card.appendChild(adminForm); dialog.appendChild(card); document.body.appendChild(dialog);
 
+  function isPrivileged() {
+    return authState.authenticated && (authState.role === 'admin' || authState.role === 'author');
+  }
+  function isAuthor() {
+    return authState.authenticated && authState.role === 'author';
+  }
   function snapshot() {
     return { authenticated: authState.authenticated, role: authState.role, email: authState.email, displayName: authState.displayName };
   }
   function syncAdminNavVisibility() {
-    var isAdmin = authState.authenticated && authState.role === 'admin';
-    document.body.classList.toggle('is-admin', isAdmin);
+    var priv = isPrivileged();
+    var author = isAuthor();
+    document.body.classList.toggle('is-admin', priv);
+    document.body.classList.toggle('is-author', author);
     document.querySelectorAll('[data-admin-only]').forEach(function (el) {
-      el.hidden = !isAdmin;
+      el.hidden = !priv;
+    });
+    document.querySelectorAll('[data-author-only]').forEach(function (el) {
+      if (el.id === 'kdAuthorModal') {
+        if (!author) el.hidden = true;
+      } else {
+        el.hidden = !author;
+      }
     });
     // Recalculate Liquid Glass navbar lens cleanly
     window.dispatchEvent(new Event('resize'));
@@ -202,6 +217,7 @@
   }
 
   function performAdminLogout() {
+    if (typeof disableAuthorMode === 'function') disableAuthorMode(true);
     var tok = authState.session && authState.session.access_token;
     wipeAdminSession(tok);
     setState({ authenticated: false, role: 'guest', email: '', displayName: '', session: null });
@@ -234,7 +250,8 @@
 
   adminForm.addEventListener('submit', function (e) {
     e.preventDefault();
-    var em = emailInput.value.trim();
+    var rawId = emailInput.value.trim();
+    var em = rawId.toLowerCase() === 'author101' ? 'author101@plt-mikro-hidro.app' : rawId;
     var pw = password.value;
     if (!em || !pw) return;
     adminSubmit.disabled = true;
@@ -248,15 +265,19 @@
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
         if (!r.ok || !d.access_token) {
-          throw new Error('Email atau kata sandi tidak valid.');
+          throw new Error('Username/email atau kata sandi tidak valid.');
         }
-        // Strictly verify role=admin on the backend Edge Function
+        // Strictly verify role (admin or author) on the backend Edge Function
         return adminApi({ action: 'verify' }, d.access_token).then(function (v) {
           var saved = saveAdminSession(d);
           password.value = '';
-          var label = (v.admin && v.admin.email) || em;
-          setState({ authenticated: true, role: 'admin', email: label, displayName: label.split('@')[0], session: saved });
+          var resolvedRole = (v.admin && v.admin.role === 'author') ? 'author' : 'admin';
+          var label = resolvedRole === 'author' ? 'Author101' : ((v.admin && v.admin.email) || em);
+          setState({ authenticated: true, role: resolvedRole, email: label, displayName: label.split('@')[0], session: saved });
           location.hash = '#dashboard';
+          if (resolvedRole === 'author' && typeof openAuthorModal === 'function') {
+            setTimeout(openAuthorModal, 180);
+          }
         }, function (verErr) {
           // Non-admin user: immediately revoke session and keep Dashboard navbar hidden!
           wipeAdminSession(d.access_token);
@@ -280,18 +301,19 @@
     var btn = e.target.closest && e.target.closest('[data-vx-admin-login]');
     if (!btn) return;
     e.preventDefault();
-    if (authState.authenticated && authState.role === 'admin') location.hash = '#dashboard';
+    if (isPrivileged()) location.hash = '#dashboard';
     else showLogin();
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !dialog.hidden) closeLogin(); });
 
-  // Restore existing verified admin session on page reload (never trusts sessionStorage without backend verify!)
+  // Restore existing verified admin/author session on page reload (never trusts sessionStorage without backend verify!)
   var existingSess = readAdminSession();
   if (existingSess) {
     authState.session = existingSess;
     adminApi({ action: 'verify' }).then(function (v) {
-      var label = (v.admin && v.admin.email) || existingSess.user.email || 'Admin';
-      setState({ authenticated: true, role: 'admin', email: label, displayName: label.split('@')[0], session: authState.session });
+      var resolvedRole = (v.admin && v.admin.role === 'author') ? 'author' : 'admin';
+      var label = resolvedRole === 'author' ? 'Author101' : ((v.admin && v.admin.email) || existingSess.user.email || 'Admin');
+      setState({ authenticated: true, role: resolvedRole, email: label, displayName: label.split('@')[0], session: authState.session });
     }).catch(function () {
       wipeAdminSession();
       setState({ authenticated: false, role: 'guest', email: '', displayName: '', session: null });
@@ -374,7 +396,7 @@
     if ($('dcrumb')) $('dcrumb').textContent = t[3];
     filterPane();
     requestAnimationFrame(placeLens);
-    if (authState.role === 'admin') {
+    if (isPrivileged()) {
       if (v === 'ai-chat') { loadAiStats(); loadAiList(); }
       else if (v === 'audit') { loadAiAudit(); }
       else if (v === 'laporan') { loadDailyReport(false); }
@@ -405,7 +427,7 @@
   var aiSelectedId = null;
 
   function loadAiStats() {
-    if (authState.role !== 'admin') return;
+    if (!isPrivileged()) return;
     adminApi({ action: 'stats' }).then(function (d) {
       var st = d.stats || {};
       if ($('dkpiAiCnt')) $('dkpiAiCnt').textContent = st.total_conversations || 0;
@@ -421,7 +443,7 @@
   }
 
   function loadAiList(updateRecentOnly) {
-    if (authState.role !== 'admin') return;
+    if (!isPrivileged()) return;
     var payload = updateRecentOnly ? { action: 'list', limit: 6 } : {
       action: 'list',
       q: ($('aiQ') && $('aiQ').value || '').trim(),
@@ -480,7 +502,7 @@
   }
 
   function loadAiDetail(id) {
-    if (authState.role !== 'admin' || !id) return;
+    if (!isPrivileged() || !id) return;
     aiSelectedId = id;
     var listEl = $('aiConvList');
     if (listEl) listEl.querySelectorAll('.dai__item').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-cid') === id); });
@@ -533,7 +555,7 @@
   }
 
   function loadAiAudit() {
-    if (authState.role !== 'admin') return;
+    if (!isPrivileged()) return;
     var tbody = $('aiAuditBody'); if (!tbody) return;
     tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted)">Memuat…</td></tr>';
     adminApi({ action: 'audit_logs' }).then(function (d) {
@@ -645,7 +667,7 @@
   }
 
   function loadDailyReport(silentBadgeOnly) {
-    if (authState.role !== 'admin') return;
+    if (!isPrivileged()) return;
     if (!silentBadgeOnly && $('drepUpdated')) $('drepUpdated').textContent = 'Memindai data 24 jam terakhir…';
     adminApi({ action: 'daily_report' }).then(function (d) {
       if (d && d.report) renderDailyReport(d.report);
@@ -677,7 +699,7 @@
 
   if ($('aiAuditClearBtn')) {
     $('aiAuditClearBtn').addEventListener('click', function () {
-      if (authState.role !== 'admin') return;
+      if (!isPrivileged()) return;
       var scopeEl = $('aiAuditClearScope');
       var scope = scopeEl ? scopeEl.value : 'older_7d';
       var desc = scope === 'all' ? 'SELURUH catatan audit log' : (scope === 'older_30d' ? 'audit log lebih dari 30 hari' : 'audit log lebih dari 7 hari');
@@ -703,7 +725,7 @@
 
   if ($('aiCleanupBtn')) {
     $('aiCleanupBtn').addEventListener('click', function () {
-      if (authState.role !== 'admin') return;
+      if (!isPrivileged()) return;
       var scopeEl = $('aiCleanupScope');
       var scope = scopeEl ? scopeEl.value : 'older_7d';
       var labels = {
@@ -859,7 +881,7 @@
     dchEl.addEventListener('pointerleave', function () { hovX = null; chart(); });
   }
   function renderTelemetry(recordPoint) {
-    if (!run || authState.role !== 'admin') return;
+    if (!run || !isPrivileged()) return;
     if ($('dclk')) $('dclk').textContent = new Date().toLocaleTimeString('id-ID');
     K.forEach(function (k) {
       D[k] = Number(liveData[k]) || 0;
@@ -1043,7 +1065,9 @@
     var sEl = $('kdSummaryLine');
     if (sEl) {
       var pending = rep5List.filter(function (r) { return getRep5Status(r.id) === 'pending'; }).length;
-      var sensorTxt = liveData.online ? 'ESP32 Online' : 'ESP32 Offline';
+      var sensorTxt = (authorMode && authorMode.active)
+        ? (authorMode.running ? 'Mode Author Aktif (Rekayasa)' : 'Mode Author Dijeda')
+        : (liveData.online ? 'ESP32 Online' : 'ESP32 Offline');
       sEl.textContent = sensorTxt + ' · ' + pending + ' laporan 5 menit menunggu keputusan';
     }
   }
@@ -1160,7 +1184,7 @@
   }
 
   function loadFiveMinReports() {
-    if (authState.role !== 'admin') return Promise.resolve();
+    if (!isPrivileged()) return Promise.resolve();
     var url = SUPA_URL + '/rest/v1/telemetry_log?select=id,op_s,ts,dt_s,in_wh,out_wh,in_peak_w,out_peak_w,debit,vbat,rpm_shaft,rpm_gen,bess_soc&order=id.desc&limit=600';
     return fetch(url, { headers: supaRestHeaders(), cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : []; })
@@ -1256,7 +1280,7 @@
   }
 
   function deleteTelemetryRowsFromSupabase(rowIds) {
-    if (!rowIds || !rowIds.length || authState.role !== 'admin') return Promise.resolve();
+    if (!rowIds || !rowIds.length || !isPrivileged()) return Promise.resolve();
     var chunks = [];
     for (var i = 0; i < rowIds.length; i += 120) chunks.push(rowIds.slice(i, i + 120));
     return chunks.reduce(function (p, chunk) {
@@ -1408,7 +1432,7 @@
   }
 
   function tickCountdownAndClock() {
-    if (authState.role !== 'admin' || location.hash !== '#dashboard') return;
+    if (!isPrivileged() || location.hash !== '#dashboard') return;
     renderRadialClock();
     var left = Math.max(0, rep5NextAt - Date.now());
     if (left === 0) {
@@ -1552,7 +1576,7 @@
   }
 
   function loadEspHistory() {
-    if (authState.role !== 'admin') return Promise.resolve();
+    if (!isPrivileged()) return Promise.resolve();
     var url = SUPA_URL + '/rest/v1/telemetry_log?select=id,ts,debit,vbat,rpm_shaft,rpm_gen,out_peak_w&order=id.desc&limit=' + N;
     return fetch(url, { headers: supaRestHeaders(), cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : []; })
@@ -1576,7 +1600,8 @@
   }
 
   function pollEspLive() {
-    if (!run || authState.role !== 'admin' || location.hash !== '#dashboard' || espPollInFlight) return;
+    if (authorMode.active) return;
+    if (!run || !isPrivileged() || location.hash !== '#dashboard' || espPollInFlight) return;
     espPollInFlight = true;
     var url = SUPA_URL + '/rest/v1/live_telemetry?id=eq.live&select=debit,vbat,rpm_shaft,rpm_gen,gen_out_w,bess_soc,op_s,ts,updated_at&limit=1';
     fetch(url, { headers: supaRestHeaders(), cache: 'no-store' })
@@ -1719,20 +1744,299 @@
     showPane(dashEl.dataset.pane || 'ringkasan');
   }
 
+  /* ---------- 5d. Author-Only Engineering Parameter Fluctuation Engine ---------- */
+  var AUTHOR_PULLEY_RATIO = 2.5; // Pulley transmission ratio (shaft -> generator)
+  var AUTHOR_LOAD_OHM = 3.2;     // Reference DC generator load resistance (Ohm)
+  var authorMode = {
+    active: false,
+    running: false,
+    rpmMin: 157,
+    rpmMax: 300,
+    vMax: 2.0,
+    intervalMs: 1000,
+    timerTotalSec: 0,
+    timerEndsAt: 0,
+    phase: 0,
+    tickHandle: null,
+    cdHandle: null
+  };
+
+  function clampNum(v, lo, hi, fb) {
+    var n = Number(v);
+    if (!isFinite(n)) return fb;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  function readAuthorInputs() {
+    var rMin = clampNum($('auRpmMin') && $('auRpmMin').value, 10, 600, 157);
+    var rMax = clampNum($('auRpmMax') && $('auRpmMax').value, 20, 800, 300);
+    if (rMax < rMin + 5) rMax = rMin + 5;
+    var vMax = clampNum($('auVMax') && $('auVMax').value, 0.5, 24.0, 2.0);
+    var ivSec = clampNum($('auInterval') && $('auInterval').value, 0.3, 5.0, 1.0);
+    var tSec = Math.round(clampNum($('auTimerSec') && $('auTimerSec').value, 0, 7200, 0));
+    authorMode.rpmMin = rMin;
+    authorMode.rpmMax = rMax;
+    authorMode.vMax = vMax;
+    authorMode.intervalMs = Math.round(ivSec * 1000);
+    authorMode.timerTotalSec = tSec;
+    return authorMode;
+  }
+
+  function computeAuthorPhysics(rpmShaft, rpmMax, vMax, ph) {
+    // Organic hydraulic & mechanical micro-fluctuations across every physical parameter
+    var slip = 1 + (Math.sin(ph * 1.9) * 0.014 + (Math.random() - 0.5) * 0.016);
+    var rpmGen = Math.max(0, rpmShaft * AUTHOR_PULLEY_RATIO * slip);
+
+    // Hydraulic flow rate Q (L/s) coupled mathematically to turbine angular speed (300 RPM ~= 0.65 L/s)
+    var hydroWave = 1 + (Math.sin(ph * 1.3 + 0.7) * 0.032 + (Math.random() - 0.5) * 0.035);
+    var debit = Math.max(0.05, (rpmShaft / 300) * 0.65 * hydroWave);
+
+    // Generator EMF voltage strictly bounded <= vMax (default 2.00 V), fluctuating proportionally with RPM
+    var emfWave = 0.94 + 0.06 * (0.5 + 0.5 * Math.sin(ph * 2.3 + 1.1)) + (Math.random() - 0.5) * 0.04;
+    var vbat = Math.max(0.05, Math.min(vMax, vMax * (rpmShaft / Math.max(rpmMax, 1)) * emfWave));
+
+    // Electrical output power via Ohm's law P = V^2 / R_load (fluctuating smoothly with voltage)
+    var powerNoise = 1 + (Math.random() - 0.5) * 0.03;
+    var daya = Math.max(0, ((vbat * vbat) / AUTHOR_LOAD_OHM) * powerNoise);
+
+    // Relative charge/voltage bar percentage against configured vMax
+    var soc = Math.max(0, Math.min(100, Math.round((vbat / Math.max(vMax, 0.1)) * 100)));
+
+    return {
+      debit: Number(debit.toFixed(3)),
+      rpmShaft: Math.round(rpmShaft),
+      rpmGen: Math.round(rpmGen),
+      vbat: Number(vbat.toFixed(2)),
+      daya: Number(daya.toFixed(2)),
+      bessSoc: soc
+    };
+  }
+
+  function updateAuthorMathPreview() {
+    var cfg = readAuthorInputs();
+    var genMin = Math.round(cfg.rpmMin * AUTHOR_PULLEY_RATIO);
+    var genMax = Math.round(cfg.rpmMax * AUTHOR_PULLEY_RATIO);
+    var qMin = (cfg.rpmMin / 300) * 0.65;
+    var qMax = (cfg.rpmMax / 300) * 0.65;
+    var vMin = Math.min(cfg.vMax, cfg.vMax * (cfg.rpmMin / Math.max(cfg.rpmMax, 1)));
+    var vMaxVal = cfg.vMax;
+    var pMin = (vMin * vMin) / AUTHOR_LOAD_OHM;
+    var pMax = (vMaxVal * vMaxVal) / AUTHOR_LOAD_OHM;
+    if ($('auPrevShaft')) $('auPrevShaft').textContent = Math.round(cfg.rpmMin) + ' – ' + Math.round(cfg.rpmMax);
+    if ($('auPrevGen')) $('auPrevGen').textContent = genMin + ' – ' + genMax;
+    if ($('auPrevDebit')) $('auPrevDebit').textContent = qMin.toFixed(2) + ' – ' + qMax.toFixed(2) + ' L/s';
+    if ($('auPrevVolt')) $('auPrevVolt').textContent = vMin.toFixed(2) + ' – ' + vMaxVal.toFixed(2) + ' V';
+    if ($('auPrevPower')) $('auPrevPower').textContent = pMin.toFixed(2) + ' – ' + pMax.toFixed(2) + ' W';
+  }
+
+  function syncAuthorUi() {
+    var st = $('auModeState');
+    var trig = $('kdAuthorTrigger');
+    if (st) {
+      st.classList.remove('is-live', 'is-stopped');
+      if (authorMode.active && authorMode.running) {
+        st.textContent = 'MODE AUTHOR AKTIF';
+        st.classList.add('is-live');
+      } else if (authorMode.active && !authorMode.running) {
+        st.textContent = 'MODE AUTHOR DIHENTIKAN';
+        st.classList.add('is-stopped');
+      } else {
+        st.textContent = 'MODE ESP32 ASLI';
+      }
+    }
+    if (trig) trig.classList.toggle('is-active', authorMode.active && authorMode.running);
+    updateExecutiveHeaderLine();
+  }
+
+  function fmtSecMmSs(sec) {
+    var s = Math.max(0, Math.ceil(sec));
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  function stepAuthorEngine() {
+    if (!isAuthor() || !authorMode.active || !authorMode.running) return;
+    authorMode.phase += 0.42;
+    var span = authorMode.rpmMax - authorMode.rpmMin;
+    // Smooth organic wave + micro-turbulence inside [rpmMin, rpmMax]
+    var wave = 0.5 + 0.34 * Math.sin(authorMode.phase) + 0.16 * Math.cos(authorMode.phase * 1.73 + 0.9);
+    var jitter = (Math.random() - 0.5) * 0.16;
+    var norm = Math.max(0, Math.min(1, wave + jitter));
+    var rpmShaft = authorMode.rpmMin + span * norm;
+
+    var sample = computeAuthorPhysics(rpmShaft, authorMode.rpmMax, authorMode.vMax, authorMode.phase);
+    liveData.debit = sample.debit;
+    liveData.vbat = sample.vbat;
+    liveData.rpmShaft = sample.rpmShaft;
+    liveData.rpmGen = sample.rpmGen;
+    liveData.daya = sample.daya;
+    liveData.bessSoc = sample.bessSoc;
+    liveData.opS = (liveData.opS || 0) + (authorMode.intervalMs / 1000);
+    liveData.ts = Date.now();
+    liveData.hasData = true;
+    liveData.online = true;
+
+    rep5LiveSamples.push({
+      debit: sample.debit,
+      vbat: sample.vbat,
+      rpm_shaft: sample.rpmShaft,
+      rpm_gen: sample.rpmGen,
+      out_peak_w: sample.daya,
+      op_s: Math.round(liveData.opS)
+    });
+
+    if ($('auLiveTxt')) {
+      $('auLiveTxt').textContent =
+        'Poros ' + sample.rpmShaft + ' RPM · Gen ' + sample.rpmGen + ' RPM · Q ' + sample.debit.toFixed(2) +
+        ' L/s · V ' + sample.vbat.toFixed(2) + ' V · P ' + sample.daya.toFixed(2) + ' W';
+    }
+    renderTelemetry(true);
+  }
+
+  function clearAuthorTimers() {
+    if (authorMode.tickHandle) { clearInterval(authorMode.tickHandle); authorMode.tickHandle = null; }
+    if (authorMode.cdHandle) { clearInterval(authorMode.cdHandle); authorMode.cdHandle = null; }
+  }
+
+  function startAuthorEngine() {
+    if (!isAuthor()) return;
+    readAuthorInputs();
+    updateAuthorMathPreview();
+    clearAuthorTimers();
+    authorMode.active = true;
+    authorMode.running = true;
+    run = true;
+    if ($('dpause')) $('dpause').textContent = 'Jeda';
+
+    // Reset history cleanly on fresh start so the 60s curve tracks the new mathematical range
+    K.forEach(function (k) { hist[k] = []; });
+    peakStats.debit = 0; peakStats.rpmGen = 0; peakStats.daya = 0;
+
+    if (authorMode.timerTotalSec > 0) {
+      authorMode.timerEndsAt = Date.now() + authorMode.timerTotalSec * 1000;
+      if ($('auCountdown')) $('auCountdown').textContent = 'Sisa: ' + fmtSecMmSs(authorMode.timerTotalSec);
+      authorMode.cdHandle = setInterval(function () {
+        var leftSec = (authorMode.timerEndsAt - Date.now()) / 1000;
+        if (leftSec <= 0) {
+          stopAuthorEngine(true);
+          return;
+        }
+        if ($('auCountdown')) $('auCountdown').textContent = 'Sisa: ' + fmtSecMmSs(leftSec);
+      }, 250);
+    } else {
+      authorMode.timerEndsAt = 0;
+      if ($('auCountdown')) $('auCountdown').textContent = 'Sisa: ∞';
+    }
+
+    logEvt('Mode Author aktif (RPM ' + Math.round(authorMode.rpmMin) + '–' + Math.round(authorMode.rpmMax) + ', V maks ' + authorMode.vMax.toFixed(2) + ' V)', 'o');
+    pushClockEvent('sensor', 'Mode Author aktif · Rekayasa matematis berjalan', 'Author', 'is-live', Date.now());
+    syncAuthorUi();
+    stepAuthorEngine();
+    authorMode.tickHandle = setInterval(stepAuthorEngine, authorMode.intervalMs);
+  }
+
+  function stopAuthorEngine(byTimer) {
+    clearAuthorTimers();
+    authorMode.running = false;
+    authorMode.timerEndsAt = 0;
+    if (authorMode.active) {
+      liveData.debit = 0; liveData.vbat = 0; liveData.rpmShaft = 0; liveData.rpmGen = 0;
+      liveData.daya = 0; liveData.bessSoc = 0; liveData.online = false;
+      renderTelemetry(false);
+    }
+    if ($('auCountdown')) $('auCountdown').textContent = byTimer ? 'Waktu Habis (Stop)' : 'Sisa: --:--';
+    if ($('auLiveTxt')) $('auLiveTxt').textContent = byTimer ? 'Otomatis berhenti — timer selesai.' : 'Dihentikan sementara (parameter = 0).';
+    if (byTimer) logEvt('Mode Author otomatis berhenti (timer selesai)', 'w');
+    else if (authorMode.active) logEvt('Mode Author dihentikan oleh Author', 'w');
+    syncAuthorUi();
+  }
+
+  function disableAuthorMode(silent) {
+    clearAuthorTimers();
+    var wasActive = authorMode.active;
+    authorMode.active = false;
+    authorMode.running = false;
+    authorMode.timerEndsAt = 0;
+    if ($('kdAuthorModal')) $('kdAuthorModal').hidden = true;
+    if ($('auCountdown')) $('auCountdown').textContent = 'Sisa: --:--';
+    if ($('auLiveTxt')) $('auLiveTxt').textContent = 'Mode Author nonaktif · Menggunakan sensor ESP32 asli.';
+    syncAuthorUi();
+    if (!silent && isPrivileged()) {
+      K.forEach(function (k) { hist[k] = []; });
+      espHistoryLoaded = false;
+      liveData = { debit: 0, vbat: 0, rpmShaft: 0, rpmGen: 0, daya: 0, bessSoc: 0, opS: 0, ts: 0, hasData: false, online: false };
+      renderTelemetry(false);
+      if (wasActive) {
+        logEvt('Mode Author dimatikan · Kembali ke pembacaan sensor ESP32 asli', 'o');
+        pushClockEvent('sensor', 'Kembali ke mode ESP32 asli', 'ESP32', '', Date.now());
+      }
+      loadEspHistory().then(function () { pollEspLive(); });
+    }
+  }
+
+  function openAuthorModal() {
+    if (!isAuthor()) return;
+    var ov = $('kdAuthorModal');
+    if (!ov) return;
+    updateAuthorMathPreview();
+    syncAuthorUi();
+    ov.hidden = false;
+  }
+
+  function closeAuthorModal() {
+    var ov = $('kdAuthorModal');
+    if (ov) ov.hidden = true;
+  }
+
+  if ($('kdAuthorTrigger')) $('kdAuthorTrigger').addEventListener('click', openAuthorModal);
+  if ($('auCloseBtn')) $('auCloseBtn').addEventListener('click', closeAuthorModal);
+  if ($('kdAuthorModal')) {
+    $('kdAuthorModal').addEventListener('mousedown', function (e) { if (e.target === this) closeAuthorModal(); });
+  }
+  ['auRpmMin', 'auRpmMax', 'auVMax', 'auInterval', 'auTimerSec'].forEach(function (id) {
+    var el = $(id);
+    if (el) el.addEventListener('input', updateAuthorMathPreview);
+  });
+  if ($('auTimerPresets')) {
+    $('auTimerPresets').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-au-sec]');
+      if (!b) return;
+      var sec = Number(b.getAttribute('data-au-sec')) || 0;
+      if ($('auTimerSec')) $('auTimerSec').value = String(sec);
+      this.querySelectorAll('button[data-au-sec]').forEach(function (x) { x.classList.toggle('is-on', x === b); });
+    });
+  }
+  if ($('auStartBtn')) $('auStartBtn').addEventListener('click', startAuthorEngine);
+  if ($('auStopBtn')) $('auStopBtn').addEventListener('click', function () { stopAuthorEngine(false); });
+  if ($('auEspBtn')) $('auEspBtn').addEventListener('click', function () { disableAuthorMode(false); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a') && isAuthor() && location.hash === '#dashboard') {
+      e.preventDefault();
+      var ov = $('kdAuthorModal');
+      if (ov && ov.hidden) openAuthorModal();
+      else closeAuthorModal();
+    } else if (e.key === 'Escape' && $('kdAuthorModal') && !$('kdAuthorModal').hidden) {
+      closeAuthorModal();
+    }
+  });
+
   function syncDashboardRoute() {
     var isDashHash = location.hash === '#dashboard';
-    var isAdmin = authState.authenticated && authState.role === 'admin';
+    var priv = isPrivileged();
     if (isDashHash) {
-      locked.hidden = isAdmin;
-      dashEl.hidden = !isAdmin;
-      B.classList.toggle('is-dash', isAdmin);
-      if (isAdmin) {
+      locked.hidden = priv;
+      dashEl.hidden = !priv;
+      B.classList.toggle('is-dash', priv);
+      if (priv) {
         initDash();
         renderTelemetry(false);
         requestAnimationFrame(placeLens);
       }
     } else {
       B.classList.remove('is-dash');
+      closeAuthorModal();
       if (timer) { clearInterval(timer); timer = null; }
       if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
     }
